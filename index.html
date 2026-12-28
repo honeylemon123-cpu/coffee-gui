@@ -72,6 +72,16 @@
     .progress-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
     .progress-track { height: 10px; background: #e2e8f0; border-radius: 5px; overflow: hidden; position: relative; }
     .progress-fill { height: 100%; transition: width 0.3s, background-color 0.3s; }
+    #usageGuide { margin-bottom:18px; border:1px solid #bfdbfe; border-radius:12px; background:white; color:#334155; font-size:14px; line-height:1.75; }
+    #usageGuide summary { cursor:pointer; padding:12px 18px; color:#1e40af; background:#eff6ff; border-radius:inherit; font-weight:700; }
+    #usageGuide summary:hover { background:#dbeafe; }
+    #usageGuide summary span { font-size:13px; font-weight:400; margin-left:10px; color:#475569; }
+    #usageGuide ol { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr)); gap:14px 36px; padding:0 22px 0 40px; margin:16px 0; }
+    #usageGuide li:last-child { grid-column:1/-1; }
+    #usageGuide li::marker { color:#1d4ed8; font-weight:bold; }
+    #usageGuide strong { color:var(--primary); }
+    #usageGuide p { background:#f0fdfa; color:#115e59; margin:14px; padding:12px 16px; border-radius:8px; }
+    @media(max-width:540px) { #usageGuide summary span { display:block; margin-left:18px; } }
   </style>
 </head>
 <body>
@@ -82,6 +92,17 @@
 </header>
 
 <div class="layout-container">
+  <details id="usageGuide">
+    <summary>使用說明<span>從設定成本到算出保本杯數</span></summary>
+    <ol>
+      <li><strong>設定一天能用的資源</strong><br>輸入排班人數、每人工時和庫存。咖啡豆填包數與每包 500 g 的價格，鮮乳和糖漿分別填總庫存、每瓶容量及每瓶價格。</li>
+      <li><strong>算出每杯能賺多少</strong><br>設定各飲料的售價、製作分鐘數和杯材等其他成本。系統會按用量計入豆、奶和糖漿，請勿重複填入。售價減去單杯總成本就是單杯毛利。</li>
+      <li><strong>找出總毛利最高的組合</strong><br>按「執行排程最佳化與敏感度分析」，查看五種飲料的建議杯數。Z* 是允許小數杯的理論總毛利，尚未扣除固定成本。圖表可用來比較增加工時的效益。</li>
+      <li><strong>算出至少要賣幾杯</strong><br>在「最小值」輸入每日固定成本，選擇只賣一種或五種自由搭配，再按「計算最小值」。查看各品項杯數。若無法保本，請檢查單杯毛利及資源上限。</li>
+      <li><strong>檢查整數杯數能否實際製作</strong><br>按「帶入最佳解」後，試著多加 10 杯拿鐵。橘色代表資源使用率達 95%，紅色代表超量。建議杯數經過四捨五入，若超量就減少杯數。試算不會改寫最佳解。</li>
+    </ol>
+    <p><b>試算範例｜只賣加糖美式</b><br>用預設值，每杯毛利為 65 − 21.03 ＝ 43.97 元。每天固定成本 2,600 元，賣 59 杯還差 5.77 元，賣 60 杯就剩 38.20 元，所以至少要賣 <b>60 杯</b>。切換成「最佳混合組合」後，系統會建議賣 <b>51 杯西西里咖啡</b>，少賣 9 杯就能保本。自由搭配允許部分品項為 0 杯。</p>
+  </details>
   <div class="kpi-grid">
     <div class="kpi-card"><div class="kpi-title">今日預估最高毛利 Z*（連續模型）</div><div class="kpi-value" id="kpiProfit">$ 0</div></div>
     <div class="kpi-card"><div class="kpi-title">吧檯工時負載率</div><div class="kpi-value" id="kpiLabor">0%</div></div>
@@ -140,7 +161,7 @@
       <div class="cost-help"><b>💡 原料成本自動換算</b><br>
         單杯總成本 = 咖啡豆成本 + 鮮乳成本 + 糖漿成本 + 其他單杯成本（杯材等）。<br>
         鮮乳成本 = 每瓶買入價格 ÷ 每瓶容量 × 使用 ml；糖漿同理。只有實際用掉的部分計入每杯成本，<b>不要在其他單杯成本或每日固定成本中重複計算豆、奶、糖漿</b>。<br>
-        範例預設：鮮乳 1000ml／60 元、糖漿 1000ml／100 元，可自行改成實際採購包裝與價格。</div>
+        預設每瓶鮮乳 1000 ml／65 元、糖漿 1000 ml／102 元，可自行改成實際採購包裝與價格。</div>
       <button class="btn-primary" onclick="solveModel()">🚀 執行排程最佳化與敏感度分析</button>
     </div>
 
