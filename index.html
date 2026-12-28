@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>智饗科技 (SmartF&B) - 門市產銷最佳化與決策系統</title>
+  <title>SmartF&amp;B｜咖啡店排程與通用 LP 計算器</title>
   <style>
     :root {
       --primary: #0f172a; --accent: #2563eb; --accent-hover: #1d4ed8;
@@ -82,16 +82,128 @@
     #usageGuide strong { color:var(--primary); }
     #usageGuide p { background:#f0fdfa; color:#115e59; margin:14px; padding:12px 16px; border-radius:8px; }
     @media(max-width:540px) { #usageGuide summary span { display:block; margin-left:18px; } }
+    [hidden]{display:none!important}
+    .views,.lpTop,.lpToolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+    .views{margin-bottom:16px;border-bottom:1px solid #cbd5e1;gap:0}
+    .views button{font-weight:700;padding:12px 18px;background:none;color:#475569;cursor:pointer;font-size:15px;border:0;border-bottom:3px solid transparent}
+    .views button[aria-pressed=true]{color:#1d4ed8;border-color:#2563eb}
+    .views a{margin-left:auto;text-decoration:none;color:#0f766e;font-size:14px;font-weight:600;padding:8px}
+    .lpTop{justify-content:space-between;margin:24px 0 18px}
+    #linear,.analytics{font-size:14px;line-height:1.65;font-variant-numeric:tabular-nums}
+    .lpTop h2,.analytics h2{font-size:22px;margin:0;letter-spacing:.03em}
+    #linear h3,.analytics h3{margin:0 0 12px;font-size:17px}
+    #linear p,.analytics p{margin:6px 0;color:#475569}
+    .lpGrid,.reportGrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+    .main-grid>*,.lpGrid>*,.reportGrid>*,.field-group,.sim-input-card{min-width:0}
+    #linear input:not([type=checkbox]),#linear select{padding:8px 7px;border:1px solid #bdcadd;border-radius:6px;background:white;font-size:14px;color:#172554;max-width:100%}
+    .lpToolbar{margin:14px 0 0;justify-content:space-between;color:#475569;font-size:13px}
+    .lpToolbar input,#matrix input[type=number]{width:85px}
+    #matrix input[type=text]{width:98px}
+    #matrix input[type=checkbox]{cursor:pointer;width:17px;height:17px;accent-color:#2563eb}
+    #matrix tr>*{padding:7px;text-align:center}
+    #matrix tr>*:first-child{position:sticky;left:0;background:#f8fafc;text-align:left}
+    #matrix tr:nth-child(3)>*{background:#eff6ff;color:#1e40af}
+    .scroll{overflow:auto;max-width:100%}
+    .scroll table{white-space:nowrap}
+    .lite{background:#eff6ff;color:#1d4ed8;padding:8px 12px;border-radius:7px;cursor:pointer;border:1px solid #bfdbfe;font-weight:600}
+    .lite:disabled{opacity:.55}
+    .lite:hover,.views button:hover{background:#dbeafe}
+    .delete{color:#9f1239;background:#fff1f2;border:none;border-radius:6px;padding:7px 9px;cursor:pointer;font-weight:600}
+    .tips{color:#334155;background:#eff6ff;padding:10px 16px;border:1px solid #bfdbfe;border-radius:9px;margin-bottom:18px}
+    .tips summary,.mathMore summary{color:#1e40af;font-weight:bold;cursor:pointer}
+    .tips ol{padding-left:20px}
+    .mathMore{margin:12px 0}
+    .equations{margin:14px 0;line-height:1.95;border-radius:9px;background:#f1f5f9;overflow-wrap:anywhere;padding:12px 16px;color:#334155}
+    .equations b{display:block;color:#1e40af;font-size:16px}
+    .equations span{display:block;color:#64748b;font-size:12px;margin-top:5px}
+    .answer,.problem{padding:14px 18px;border-left:4px solid #0d9488;background:#f0fdfa;color:#115e59;border-radius:6px;overflow-wrap:anywhere;margin:14px 0}
+    .answer strong,.problem strong{font-size:20px;display:block;margin-bottom:6px}
+    .problem{border-color:#e11d48;background:#fff1f2;color:#9f1239}
+    .binding{color:#9a3412;background:#fff7ed;font-weight:bold}
+    .shadow{color:#0f766e;font-weight:bold}
+    .analysisTable td:not(:first-child),.analysisTable th:not(:first-child){text-align:right}
+    .analysisTable{margin:8px 0 14px}
+    .analysisTable tr:hover{background:#f8fafc}
+    .reportGrid{margin-top:18px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+    .figure{max-width:520px;margin:auto}
+    .figure svg{width:100%;display:block}
+    #solution:focus{outline:none}
+    .analytics,.lpGrid,#solution{scroll-margin-top:16px}
+    .analysisTitle{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    #linear .lpToolbar label,.lpTop label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    @media(max-width:960px){.lpGrid,.reportGrid{display:block}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.badge-store{display:none}.figure{margin-top:18px}}
+    @media(max-width:600px){
+      .layout-container{padding:0 10px;margin:10px auto}
+      header{padding:14px}header h1{font-size:16px;flex-wrap:wrap}header h1 span{font-size:13px}
+      .views button{padding:10px;font-size:14px}.views a{margin:0;font-size:13px}
+      .panel,.kpi-card,.break-even-result{padding:12px}
+      .panel-title{flex-wrap:wrap;gap:8px}
+      .kpi-grid{gap:8px}.kpi-value{font-size:19px;overflow-wrap:anywhere}
+      #shop th,#shop td{padding:7px 5px;font-size:12px}
+      .lpGrid h3{margin-top:4px}
+    }
+    #shop input{min-width:0}
+    #shop .field-group label,.sim-input-card label,.kpi-detail{font-size:12px}
+    #matrix input:focus,#linear select:focus,#shop input:focus{outline:2px solid #2563eb;outline-offset:1px}
+    #linear .scroll,#coffeeAnalysis .scroll{scrollbar-color:#94a3b8 #f1f5f9}
+    #preview p{overflow-wrap:anywhere}
+    #shop .grid-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #linear .reportGrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+    @media(max-width:1100px){#linear .reportGrid{display:block}}
   </style>
 </head>
 <body>
 
 <header>
   <h1>☕ 智饗科技 (SmartF&B) <span>門市產銷最佳化與決策系統</span></h1>
-  <div class="badge-store">目前門市：雲林斗六店 ｜ 決策日期：2026/10/22</div>
+  <div class="badge-store">管理數學　｜　線性規劃與決策分析</div>
 </header>
 
 <div class="layout-container">
+<nav class="views" aria-label="切換計算器">
+  <button id="coffeeTab" aria-controls="shop" aria-pressed="true" onclick="showView(false)">咖啡店排程</button>
+  <button id="linearTab" aria-controls="linear" aria-pressed="false" onclick="showView(true)">通用 LP 計算器</button>
+  <a id="jump" href="#coffeeAnalysis">數學模型與資源分析 ↓</a>
+</nav>
+<section id="linear" hidden>
+  <div class="lpTop">
+    <div><h2>線性規劃計算器</h2><p>輸入係數，數學模型會同步更新。按「求解」查看最佳解與影子價格。</p></div>
+    <label>載入範例
+      <select id="template" onchange="if(this.value)loadExample(this.value)">
+        <option value="">自訂模型</option>
+        <option value="max">生產計畫 · Max</option>
+        <option value="min">最低成本 · Min</option>
+        <option value="coffee">目前咖啡店 · 連續模型</option>
+        <option value="equal">固定總量 · 等式</option>
+        <option value="no">衝突限制 · 無可行解</option>
+        <option value="infinite">缺少上限 · 無界解</option>
+        <option value="blank">清空重填</option>
+      </select>
+    </label>
+  </div>
+  <details class="tips"><summary>使用說明與例題</summary>
+    <ol>
+      <li>選擇 Max 或 Min，輸入 1 到 20 個變數。命名每個變數，並在「目標係數」填入單位利潤或成本。空白係數須填 0。</li>
+      <li>每個變數預設非負。如果允許負值，取消該欄的「非負」。每列限制式都可以選 ≤、≥ 或 =，最右側填入可用量或需求量。若看不到右端值，可左右滑動表格。</li>
+      <li>核對數學模型後按「求解」。改動資料後請重新求解。變數為連續數量，若要規劃整杯飲料，請用咖啡店排程。</li>
+      <li>先載入「生產計畫」，核對產品 A 為 5、產品 B 為 10、Z* 為 250。把第一列上限從 20 改為 21，再算一次，目標值應增加 9。</li>
+    </ol>載入範例會替換本頁輸入，切換分頁則保留資料。重新整理會恢復預設值。
+  </details>
+  <div class="lpGrid">
+    <section class="panel">
+      <h3>01　設定目標與限制</h3>
+      <div class="lpToolbar"><label>最佳化方向 <select id="direction"><option value="max">Max 最大化</option><option value="min">Min 最小化</option></select></label>
+      <label>決策變數個數 <input type="number" min="1" max="20" id="dimension" value="2"></label></div>
+      <div id="matrix" class="scroll"></div>
+      <div class="lpToolbar"><button class="lite" id="addRow" onclick="resizeModel(1)">＋ 新增限制式</button><span id="sizeNote"></span></div>
+      <button class="btn-primary" onclick="solveCustom()">求解（Solve）</button>
+    </section>
+    <section class="panel"><h3>02　完整數學模型</h3><div id="preview"></div></section>
+  </div>
+  <section class="panel" id="solution" tabindex="-1" aria-live="polite"></section>
+</section>
+<section id="shop">
+
   <details id="usageGuide">
     <summary>使用說明<span>從設定成本到算出保本杯數</span></summary>
     <ol>
@@ -99,7 +211,7 @@
       <li><strong>算出每杯能賺多少</strong><br>設定各飲料的售價、製作分鐘數和杯材等其他成本。系統會按用量計入豆、奶和糖漿，請勿重複填入。售價減去單杯總成本就是單杯毛利。</li>
       <li><strong>找出總毛利最高的組合</strong><br>按「執行排程最佳化與敏感度分析」，查看五種飲料的建議杯數。Z* 是允許小數杯的理論總毛利，尚未扣除固定成本。圖表可用來比較增加工時的效益。</li>
       <li><strong>算出至少要賣幾杯</strong><br>在「最小值」輸入每日固定成本，選擇只賣一種或五種自由搭配，再按「計算最小值」。查看各品項杯數。若無法保本，請檢查單杯毛利及資源上限。</li>
-      <li><strong>檢查整數杯數能否實際製作</strong><br>按「帶入最佳解」後，試著多加 10 杯拿鐵。橘色代表資源使用率達 95%，紅色代表超量。建議杯數經過四捨五入，若超量就減少杯數。試算不會改寫最佳解。</li>
+      <li><strong>檢查整數杯數能否實際製作</strong><br>按「帶入最佳解」後，試著多加 10 杯拿鐵。橘色代表資源使用率達 95%，紅色代表超量。系統會檢查整杯排程。若自行試算超量，請減少杯數。試算不會改寫最佳解。點選上方「數學模型與資源分析」可查看各項資源的剩餘量與影子價格。</li>
     </ol>
     <p><b>試算範例｜只賣加糖美式</b><br>用預設值，每杯毛利為 65 − 21.03 ＝ 43.97 元。每天固定成本 2,600 元，賣 59 杯還差 5.77 元，賣 60 杯就剩 38.20 元，所以至少要賣 <b>60 杯</b>。切換成「最佳混合組合」後，系統會建議賣 <b>51 杯西西里咖啡</b>，少賣 9 杯就能保本。自由搭配允許部分品項為 0 杯。</p>
   </details>
@@ -117,46 +229,46 @@
       
       <!-- 5 項飲品參數 -->
       <div class="item-card"><div class="item-header">x₁: 義式濃縮 (需 18g 義式豆)</div><div class="grid-fields">
-        <div class="field-group"><label>售價 (元)</label><input type="number" id="p1" value="50"></div>
-        <div class="field-group"><label>其他單杯成本（不含主要原料）</label><input type="number" id="other1" value="6" min="0" step="0.01"></div><div class="field-group"><label>自動計算總成本 (元)</label><input type="number" id="c1" value="24" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
-        <div class="field-group"><label>工時 (分)</label><input type="number" id="t1" value="3"></div>
+        <div class="field-group"><label for="p1">售價 (元)</label><input type="number" id="p1" value="50"></div>
+        <div class="field-group"><label for="other1">其他單杯成本（不含主要原料）</label><input type="number" id="other1" value="6" min="0" step="0.01"></div><div class="field-group"><label for="c1">自動計算總成本 (元)</label><input type="number" id="c1" value="24" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
+        <div class="field-group"><label for="t1">工時 (分)</label><input type="number" id="t1" value="3"></div>
       </div><div id="costDetail1" class="cost-detail"></div></div>
       <div class="item-card"><div class="item-header">x₂: 經典拿鐵 (需 18g 美式豆, 200ml 鮮乳)</div><div class="grid-fields">
-        <div class="field-group"><label>售價 (元)</label><input type="number" id="p2" value="85"></div>
-        <div class="field-group"><label>其他單杯成本（不含主要原料）</label><input type="number" id="other2" value="3" min="0" step="0.01"></div><div class="field-group"><label>自動計算總成本 (元)</label><input type="number" id="c2" value="33" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
-        <div class="field-group"><label>工時 (分)</label><input type="number" id="t2" value="4"></div>
+        <div class="field-group"><label for="p2">售價 (元)</label><input type="number" id="p2" value="85"></div>
+        <div class="field-group"><label for="other2">其他單杯成本（不含主要原料）</label><input type="number" id="other2" value="3" min="0" step="0.01"></div><div class="field-group"><label for="c2">自動計算總成本 (元)</label><input type="number" id="c2" value="33" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
+        <div class="field-group"><label for="t2">工時 (分)</label><input type="number" id="t2" value="4"></div>
       </div><div id="costDetail2" class="cost-detail"></div></div>
       <div class="item-card"><div class="item-header">x₃: 無糖美式 (需 18g 美式豆)</div><div class="grid-fields">
-        <div class="field-group"><label>售價 (元)</label><input type="number" id="p3" value="60"></div>
-        <div class="field-group"><label>其他單杯成本（不含主要原料）</label><input type="number" id="other3" value="0" min="0" step="0.01"></div><div class="field-group"><label>自動計算總成本 (元)</label><input type="number" id="c3" value="18" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
-        <div class="field-group"><label>工時 (分)</label><input type="number" id="t3" value="5"></div>
+        <div class="field-group"><label for="p3">售價 (元)</label><input type="number" id="p3" value="60"></div>
+        <div class="field-group"><label for="other3">其他單杯成本（不含主要原料）</label><input type="number" id="other3" value="0" min="0" step="0.01"></div><div class="field-group"><label for="c3">自動計算總成本 (元)</label><input type="number" id="c3" value="18" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
+        <div class="field-group"><label for="t3">工時 (分)</label><input type="number" id="t3" value="5"></div>
       </div><div id="costDetail3" class="cost-detail"></div></div>
       <div class="item-card"><div class="item-header">x₄: 加糖美式 (需 18g 美式豆, 15ml 糖漿)</div><div class="grid-fields">
-        <div class="field-group"><label>售價 (元)</label><input type="number" id="p4" value="65"></div>
-        <div class="field-group"><label>其他單杯成本（不含主要原料）</label><input type="number" id="other4" value="1.5" min="0" step="0.01"></div><div class="field-group"><label>自動計算總成本 (元)</label><input type="number" id="c4" value="21" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
-        <div class="field-group"><label>工時 (分)</label><input type="number" id="t4" value="5.5" step="0.1"></div>
+        <div class="field-group"><label for="p4">售價 (元)</label><input type="number" id="p4" value="65"></div>
+        <div class="field-group"><label for="other4">其他單杯成本（不含主要原料）</label><input type="number" id="other4" value="1.5" min="0" step="0.01"></div><div class="field-group"><label for="c4">自動計算總成本 (元)</label><input type="number" id="c4" value="21" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
+        <div class="field-group"><label for="t4">工時 (分)</label><input type="number" id="t4" value="5.5" step="0.1"></div>
       </div><div id="costDetail4" class="cost-detail"></div></div>
       <div class="item-card"><div class="item-header">x₅: 西西里咖啡 (需 18g 義式豆, 30ml 糖漿)</div><div class="grid-fields">
-        <div class="field-group"><label>售價 (元)</label><input type="number" id="p5" value="90"></div>
-        <div class="field-group"><label>其他單杯成本（不含主要原料）</label><input type="number" id="other5" value="17" min="0" step="0.01"></div><div class="field-group"><label>自動計算總成本 (元)</label><input type="number" id="c5" value="38" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
-        <div class="field-group"><label>工時 (分)</label><input type="number" id="t5" value="6"></div>
+        <div class="field-group"><label for="p5">售價 (元)</label><input type="number" id="p5" value="90"></div>
+        <div class="field-group"><label for="other5">其他單杯成本（不含主要原料）</label><input type="number" id="other5" value="17" min="0" step="0.01"></div><div class="field-group"><label for="c5">自動計算總成本 (元)</label><input type="number" id="c5" value="38" readonly style="background:#eaf2ff;color:#1d4ed8;font-weight:bold;"></div>
+        <div class="field-group"><label for="t5">工時 (分)</label><input type="number" id="t5" value="6"></div>
       </div><div id="costDetail5" class="cost-detail"></div></div>
 
       <!-- 資源上限設定 (員工數、包數) -->
       <div style="font-weight:bold; margin-top:14px; margin-bottom:8px;">🏭 門市資源上限設定：</div>
       <div class="grid-fields" style="grid-template-columns: repeat(2, 1fr);">
-        <div class="field-group"><label>👨‍💼 排班人數 (人)</label><input type="number" id="resEmp" value="2"></div>
-        <div class="field-group"><label>⏱️ 單人排班 (小時)</label><input type="number" id="resHrs" value="6"></div>
-        <div class="field-group"><label>🟤 義式豆買進 (包) *每包500g</label><input type="number" id="resEB" value="9"></div>
-        <div class="field-group"><label>🟠 美式豆買進 (包) *每包500g</label><input type="number" id="resAB" value="12"></div>
-        <div class="field-group"><label>🟤 義式豆每包成本 (元／500g)</label><input type="number" id="priceEB" value="500" min="0" step="1" inputmode="numeric"></div>
-        <div class="field-group"><label>🟠 美式豆每包成本 (元／500g)</label><input type="number" id="priceAB" value="500" min="0" step="1" inputmode="numeric"></div>
-        <div class="field-group"><label>🥛 鮮乳總庫存 (ml)</label><input type="number" id="resMilk" value="40000"></div>
-        <div class="field-group"><label>🍯 糖漿總庫存 (ml)</label><input type="number" id="resSyrup" value="3000"></div>
-        <div class="field-group"><label>🥛 鮮乳每瓶容量（ml）</label><input type="number" id="milkPackMl" value="1000" min="1" step="1" inputmode="numeric"></div>
-        <div class="field-group"><label>🥛 鮮乳每瓶買入成本（元）</label><input type="number" id="priceMilk" value="65" min="0" step="1" inputmode="numeric"></div>
-        <div class="field-group"><label>🍯 糖漿每瓶容量（ml）</label><input type="number" id="syrupPackMl" value="1000" min="1" step="1" inputmode="numeric"></div>
-        <div class="field-group"><label>🍯 糖漿每瓶買入成本（元）</label><input type="number" id="priceSyrup" value="102" min="0" step="1" inputmode="numeric"></div>
+        <div class="field-group"><label for="resEmp">👨‍💼 排班人數 (人)</label><input type="number" id="resEmp" value="2"></div>
+        <div class="field-group"><label for="resHrs">⏱️ 單人排班 (小時)</label><input type="number" id="resHrs" value="6"></div>
+        <div class="field-group"><label for="resEB">🟤 義式豆買進 (包) *每包500g</label><input type="number" id="resEB" value="9"></div>
+        <div class="field-group"><label for="resAB">🟠 美式豆買進 (包) *每包500g</label><input type="number" id="resAB" value="12"></div>
+        <div class="field-group"><label for="priceEB">🟤 義式豆每包成本 (元／500g)</label><input type="number" id="priceEB" value="500" min="0" step="1" inputmode="numeric"></div>
+        <div class="field-group"><label for="priceAB">🟠 美式豆每包成本 (元／500g)</label><input type="number" id="priceAB" value="500" min="0" step="1" inputmode="numeric"></div>
+        <div class="field-group"><label for="resMilk">🥛 鮮乳總庫存 (ml)</label><input type="number" id="resMilk" value="40000"></div>
+        <div class="field-group"><label for="resSyrup">🍯 糖漿總庫存 (ml)</label><input type="number" id="resSyrup" value="3000"></div>
+        <div class="field-group"><label for="milkPackMl">🥛 鮮乳每瓶容量（ml）</label><input type="number" id="milkPackMl" value="1000" min="1" step="1" inputmode="numeric"></div>
+        <div class="field-group"><label for="priceMilk">🥛 鮮乳每瓶買入成本（元）</label><input type="number" id="priceMilk" value="65" min="0" step="1" inputmode="numeric"></div>
+        <div class="field-group"><label for="syrupPackMl">🍯 糖漿每瓶容量（ml）</label><input type="number" id="syrupPackMl" value="1000" min="1" step="1" inputmode="numeric"></div>
+        <div class="field-group"><label for="priceSyrup">🍯 糖漿每瓶買入成本（元）</label><input type="number" id="priceSyrup" value="102" min="0" step="1" inputmode="numeric"></div>
       </div>
       <div class="cost-help"><b>💡 原料成本自動換算</b><br>
         單杯總成本 = 咖啡豆成本 + 鮮乳成本 + 糖漿成本 + 其他單杯成本（杯材等）。<br>
@@ -168,7 +280,7 @@
     <!-- 右側結果與圖表區 -->
     <div>
       <div class="panel">
-        <div class="panel-title">🎯 最佳生產量排程清單</div>
+        <div class="panel-title" id="planHeading">🎯 最佳生產量排程清單</div>
         <table>
           <thead><tr><th>品項</th><th>建議產量</th><th>單杯毛利</th><th>預估貢獻</th></tr></thead>
           <tbody id="planBody"></tbody>
@@ -177,7 +289,7 @@
 
         <div class="chart-container">
           <div style="font-weight:bold; color:var(--primary); margin-bottom:4px;">📈 資源投資效益分析 (總工時 vs 預估毛利)</div>
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">折線斜率 = 工時影子價格；平緩處代表其他資源(豆/奶/糖漿)耗盡成為新瓶頸</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">折線顯示增加工時對理論毛利的影響。曲線變平時，單獨增加工時的效益有限。</div>
           <canvas id="sensitivityChart" width="620" height="280"></canvas>
         </div>
       </div>
@@ -185,10 +297,10 @@
       <!-- 最小值放在最大值結果正下方，方便比較 -->
       <div class="panel" id="breakEvenPanel">
         <div class="panel-title">📉 最小值｜損益兩平銷售排程</div>
-        <div class="field-group"><label for="fixedCost">每日固定成本（元，例如租金、固定人事費；不要重複計入單杯成本）</label><input type="number" id="fixedCost" value="2600" min="0" step="1"></div>
+        <div class="field-group"><label for="fixedCost">每日固定成本（元，例如租金、固定人事費；不要重複計入單杯成本）</label><input type="number" id="fixedCost" value="2600" min="0" step="0.01"></div>
         <div class="break-even-choice">
           <label for="breakEvenDrink">☕ 飲料品項｜選擇要賣哪一種咖啡</label>
-          <select id="breakEvenDrink" onchange="calculateBreakEven()">
+          <select id="breakEvenDrink" onchange="showMinimumModel();calculateBreakEven()">
             <option value="all">最佳混合組合（五種飲料自由搭配）</option>
             <option value="0">只賣義式濃縮（x₁）</option>
             <option value="1">只賣經典拿鐵（x₂）</option>
@@ -199,6 +311,7 @@
           <small>選「只賣某一種」時，其他四種咖啡設為 0 杯；自動計算這種咖啡至少要賣幾杯，並檢查員工工時與原料庫存是否足夠。更換品項會直接重新計算。</small>
         </div>
         <button class="btn-primary" style="background:#0f766e;" onclick="calculateBreakEven()">📉 計算最小值｜至少賣幾杯不虧本</button>
+        <details class="mathMore"><summary>查看保本杯數的整數模型（Min）</summary><div id="minFormula"></div></details>
         <div id="breakEvenResult" class="break-even-result" style="display:none;" aria-live="polite"></div>
       </div>
 
@@ -210,11 +323,11 @@
         </div>
         
         <div class="sim-inputs">
-          <div class="sim-input-card"><label>義式(杯)</label><input type="number" id="sim_x1" value="0" min="0" oninput="runSimulation()"></div>
-          <div class="sim-input-card"><label>拿鐵(杯)</label><input type="number" id="sim_x2" value="0" min="0" oninput="runSimulation()"></div>
-          <div class="sim-input-card"><label>無糖美式(杯)</label><input type="number" id="sim_x3" value="0" min="0" oninput="runSimulation()"></div>
-          <div class="sim-input-card"><label>加糖美式(杯)</label><input type="number" id="sim_x4" value="0" min="0" oninput="runSimulation()"></div>
-          <div class="sim-input-card"><label>西西里(杯)</label><input type="number" id="sim_x5" value="0" min="0" oninput="runSimulation()"></div>
+          <div class="sim-input-card"><label for="sim_x1">義式(杯)</label><input type="number" id="sim_x1" value="0" min="0" oninput="runSimulation()"></div>
+          <div class="sim-input-card"><label for="sim_x2">拿鐵(杯)</label><input type="number" id="sim_x2" value="0" min="0" oninput="runSimulation()"></div>
+          <div class="sim-input-card"><label for="sim_x3">無糖美式(杯)</label><input type="number" id="sim_x3" value="0" min="0" oninput="runSimulation()"></div>
+          <div class="sim-input-card"><label for="sim_x4">加糖美式(杯)</label><input type="number" id="sim_x4" value="0" min="0" oninput="runSimulation()"></div>
+          <div class="sim-input-card"><label for="sim_x5">西西里(杯)</label><input type="number" id="sim_x5" value="0" min="0" oninput="runSimulation()"></div>
         </div>
 
         <div id="simBarsContainer">
@@ -233,50 +346,343 @@
       </div>
     </div>
   </div>
+  <section class="panel analytics" id="coffeeAnalysis">
+    <div class="analysisTitle"><h2>生產計畫的數學模型與資源分析</h2>
+    <button class="lite" onclick="if(validStore()){loadExample('coffee');showView(true);}else alert('請先修正咖啡店輸入')">帶入通用 LP 計算器 →</button></div>
+    <p>假設當日製作的飲料都能售出。每個變數代表該品項的杯數，毛利以元計算。這裡允許小數杯，以便分析增加一單位資源的價值。</p>
+    <div id="storeMath"></div><div id="storeReport"></div>
+  </section>
+</section>
 </div>
 
 <script>
-  let lastOptimalSol = [0, 0, 0, 0, 0];
-
-  function runSimplex(c, A, b) {
-    let m = b.length; let n = c.length;
-    let tab = [];
-    for(let i=0; i<m; i++){
-      let row = new Array(n+m+1).fill(0);
-      for(let j=0; j<n; j++) row[j] = A[i][j];
-      row[n+i] = 1; row[n+m] = b[i]; tab.push(row);
-    }
-    let zRow = new Array(n+m+1).fill(0);
-    for(let j=0; j<n; j++) zRow[j] = -c[j];
-    tab.push(zRow);
-    let basis = []; for(let i=0; i<m; i++) basis.push(n+i);
-
-    while(true){
-      let enter = -1, minVal = -1e-6;
-      for(let j=0; j<n+m; j++){ if(tab[m][j] < minVal){ minVal = tab[m][j]; enter = j; } }
-      if(enter === -1) break;
-      let leave = -1, minRatio = Infinity;
-      for(let i=0; i<m; i++){
-        if(tab[i][enter] > 1e-6){
-          let r = tab[i][n+m] / tab[i][enter];
-          if(r < minRatio){ minRatio = r; leave = i; }
-        }
-      }
-      if(leave === -1) return { feasible: false };
-      let p = tab[leave][enter];
-      for(let j=0; j<=n+m; j++) tab[leave][j] /= p;
-      for(let i=0; i<=m; i++){
-        if(i !== leave){
-          let f = tab[i][enter];
-          for(let j=0; j<=n+m; j++) tab[i][j] -= f * tab[leave][j];
-        }
-      }
-      basis[leave] = enter;
-    }
-    let sol = new Array(n).fill(0);
-    for(let i=0; i<m; i++) if(basis[i] < n) sol[basis[i]] = tab[i][n+m];
-    return { feasible: true, sol: sol, optimalZ: tab[m][n+m] };
+// 連續 LP：兩階段單形法。用 BigInt 保存整數列，每次消去後約去公因數。
+// 負 RHS 先反向，自由變數用兩個非負變數的差表示。保留原限制的線性組合以讀取對偶價格。
+const zeros=n=>Array(n).fill(0);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+function solveLP({c,rows,free=[],sense='max'}) {
+  const n=c.length,m=rows.length,sign=sense==='max'?1:-1;
+  const parts=c.map((_,j)=>[j,1]);
+  c.forEach((_,j)=>{if(free[j]) parts.push([j,-1]);});
+  const nv=parts.length, art=nv+m, dual=art+m, scale=dual+m, rhs=scale+1;
+  const blank=()=>Array(rhs+1).fill(0n);
+  const abs=x=>x<0n?-x:x;
+  function gcd(a,b){while(b){const t=a%b;a=b;b=t;}return a;}
+  function makeRow(values) {
+    const pairs=values.map(v=>{
+      const [s,e]=String(v).split('e');
+      return [BigInt(s.replace('.','')),(s.split('.')[1]||'').length-Number(e||0)];
+    });
+    const k=Math.max(0,...pairs.map(p=>p[1]));
+    return pairs.map(([v,d])=>v*10n**BigInt(k-d));
   }
+  const basis=[], artificial=new Set();
+  const T=rows.map(({a,op,b},i)=>{
+    const r=blank(),sg=b<0?-1:1;
+    parts.forEach(([j,d],k)=>r[k]=a[j]*sg*d);
+    r[dual+i]=sg;r[rhs]=Math.abs(b);
+    const slack=op==='='?0:(op==='≤'?sg:-sg);
+    r[nv+i]=slack;
+    if(slack===1) basis.push(nv+i);
+    else {basis.push(art+i);artificial.add(art+i);r[art+i]=1;}
+    return makeRow(r);
+  });
+  // r ← r − (r[k]/p[k])p，整列按正比例縮放，避免累積浮點誤差。
+  function eliminate(r,p,k) {
+    if(!r[k])return;
+    const g=gcd(p[k],abs(r[k])),u=p[k]/g,v=r[k]/g;
+    let div=0n;
+    for(let j=0;j<=rhs;j++){
+      r[j]=u*r[j]-v*p[j];
+      if(div!==1n)div=gcd(div,abs(r[j]));
+    }
+    if(div>1n) for(let j=0;j<=rhs;j++) r[j]/=div;
+  }
+  let steps=0;
+  function pivot(i,k,obj){
+    if(++steps>3000)throw Error('達到迭代上限，請簡化模型。');
+    if(T[i][k]<0n)T[i]=T[i].map(v=>-v);
+    basis[i]=k;
+    T.forEach((r,h)=>{if(h!==i)eliminate(r,T[i],k);});
+    eliminate(obj,T[i],k);
+  }
+  function optimize(obj,end){
+    T.forEach((r,i)=>eliminate(obj,r,basis[i]));
+    // Bland 規則，平手時選編號較小的基底。
+    for(;;){
+      let k=0;while(k<end&&obj[k]>=0n)k++;
+      if(k===end)return true;
+      let i=-1;
+      T.forEach((r,h)=>{
+        if(r[k]<=0n)return;
+        if(i<0){i=h;return;}
+        const delta=r[rhs]*T[i][k]-T[i][rhs]*r[k];
+        if(delta<0n||(delta===0n&&basis[h]<basis[i]))i=h;
+      });
+      if(i===-1)return false;
+      pivot(i,k,obj);
+    }
+  }
+  if(artificial.size){
+    const phase=blank();phase[scale]=1n;
+    artificial.forEach(k=>phase[k]=1n);
+    if(!optimize(phase,dual))throw Error('第一階段運算異常。');
+    if(phase[rhs]!==0n)return {status:'infeasible'};
+    for(let i=T.length-1;i>=0;i--)if(artificial.has(basis[i])){
+      const k=T[i].findIndex((v,j)=>j<art&&v!==0n);
+      if(k<0){T.splice(i,1);basis.splice(i,1);}
+      else pivot(i,k,phase);
+    }
+  }
+  const costs=blank();costs[scale]=1;
+  parts.forEach(([j,d],k)=>costs[k]=-sign*d*c[j]);
+  const obj=makeRow(costs);
+  if(!optimize(obj,art))return {status:'unbounded'};
+  function ratio(v,d){
+    const x=Number(v)/Number(d);
+    if(!Number.isFinite(x)||(x===0&&v!==0n))throw Error('數值過大或過小，請調整單位。');
+    return x;
+  }
+  const x=zeros(n),frac=[];
+  basis.forEach((k,i)=>{
+    if(k>=nv)return;
+    const [j,d]=parts[k],r=T[i];
+    x[j]+=d*ratio(r[rhs],r[k]);
+    if(r[rhs]%r[k]!==0n)frac.push(j);
+  });
+  const analysis=rows.map(({a,op,b},i)=>{
+    const k=basis.indexOf(nv+i);
+    const gap=k<0?0:ratio(T[k][rhs],T[k][nv+i]);
+    return {lhs:op==='≤'?b-gap:b+gap,gap,price:sign*ratio(obj[dual+i],obj[scale])};
+  });
+  return {status:'optimal',z:sign*ratio(obj[rhs],obj[scale]),x,analysis,frac};
+}
+
+// 咖啡店的整數排程。以連續解為界，對有小數的品項分枝，保留能通過所有資源檢查的方案。
+function integerPlan(model,root) {
+  const {c,rows}=model,stack=[[zeros(5),Array(5).fill(Infinity),root]];
+  let best=zeros(5),profit=0,checked=0;
+  while(stack.length && checked++<650){
+    const [lo,hi,known]=stack.pop(),extra=[];
+    lo.forEach((v,j)=>{
+      const a=zeros(5);a[j]=1;
+      if(v)extra.push({a,op:'≥',b:v});
+      if(isFinite(hi[j]))extra.push({a,op:'≤',b:hi[j]});
+    });
+    const sol=known||solveLP({...model,rows:rows.concat(extra)});
+    if(sol.status!=='optimal'||sol.z<=profit+1e-8)continue;
+    const plan=sol.x.map((v,j)=>sol.frac.includes(j)?Math.floor(v):v);
+    const val=dot(c,plan);
+    if(val>profit){profit=val;best=plan;}
+    if(!sol.frac.length||sol.z<=profit+1e-8)continue;
+    const j=sol.frac[0],l=lo.slice(),h=hi.slice();
+    h[j]=plan[j];l[j]=plan[j]+1;
+    stack.push([l,hi],[lo,h]);
+  }
+  return {best,capped:stack.length>0};
+}
+// 二維圖：將顯示視窗依各半平面裁切，等式取兩側交集。
+function plot(p,s){
+  const bounds=p.c.map((_,j)=>{
+    const hits=p.rows.filter(r=>r.a[j]).map(r=>Math.abs(r.b/r.a[j])).filter(v=>v>0);
+    const extent=Math.max(Math.abs(s.x[j])*1.35,Math.min(...hits,Math.abs(s.x[j])*4||Infinity)*1.15);
+    const h=isFinite(extent)&&extent>0?extent:10;
+    const base=10**Math.floor(Math.log10(h));
+    const end=Math.ceil(h/base*2)*base/2;
+    return p.free[j]?[-end,end]:[0,end];
+  });
+  const [[l,r],[b,t]]=bounds,box=[[l,b],[r,b],[r,t],[l,t]];
+  let poly=box;
+  const X=x=>60+(x-l)*380/(r-l),Y=y=>310-(y-b)*276/(t-b);
+  const vertices=pts=>pts.map(([x,y])=>X(x)+','+Y(y)).join(' ');
+  const edge=(a,d,k=1)=>{
+    const dist=v=>k*(dot(a,v)-d);
+    const inside=v=>dist(v)<=1e-12*Math.max(Math.abs(d),Math.abs(a[0]*v[0]),Math.abs(a[1]*v[1]));
+    const cut=(v,w)=>v.map((x,i)=>x+(w[i]-x)*dist(v)/(dist(v)-dist(w)));
+    return {dist,inside,cut};
+  };
+  function clip(a,d,k){
+    const {dist,inside,cut}=edge(a,d,k),out=[];
+    poly.forEach((v,i)=>{
+      const w=poly[(i+1)%poly.length];
+      if(inside(v))out.push(v);
+      if(dist(v)*dist(w)<0)out.push(cut(v,w));
+    });
+    poly=out;
+  }
+  let lines='',grid='',legend='';
+  function line(a,d,color,title,dash=''){
+    if(!a[0]&&!a[1])return '';
+    const {dist,cut}=edge(a,d),pts=[];
+    box.forEach((v,i)=>{
+      const w=box[(i+1)%4];
+      if(dist(v)===0)pts.push(v);
+      if(dist(v)*dist(w)<0)pts.push(cut(v,w));
+    });
+    return `<polyline points="${vertices(pts)}" stroke="${color}" stroke-width="2" fill="none" stroke-dasharray="${dash||'none'}"><title>${title}</title></polyline>`;
+  }
+  p.rows.forEach((row,i)=>{
+    const {a,op,b:d}=row;
+    if(op!=='≥')clip(a,d,1);
+    if(op!=='≤')clip(a,d,-1);
+    const color=['#2563eb','#9333ea','#a16207','#0e7490','#be185d'][i%5];
+    lines+=line(a,d,color,escapeText(row.name));
+    legend+=`<span style="color:${color}">━ ${escapeText(row.name)}</span>　`;
+  });
+  for(let i=0;i<=4;i++){
+    let x=l+(r-l)*i/4,y=b+(t-b)*i/4;
+    grid+=`<path d="M${X(x)} 34V310 M60 ${Y(y)}H440" stroke="#e2e8f0"/><text x="${X(x)}" y="331" text-anchor="middle">${num(+x.toPrecision(4))}</text><text x="54" y="${Y(y)+4}" text-anchor="end">${num(+y.toPrecision(4))}</text>`;
+  }
+  return `<div class="figure"><h3>可行區域與最佳解</h3>
+   <svg viewBox="0 0 500 362" role="img" aria-label="兩變數可行區域，最佳解 ${s.x.map(num).join(', ')}" fill="#475569" font-size="12">
+   ${grid}<polygon points="${vertices(poly)}" fill="#99f6e4" fill-opacity=".68" stroke="#0d9488" stroke-width="4"/>
+   <path d="M${X(0)} 34V310 M60 ${Y(0)}H440" stroke="#475569"/>
+   <text x="450" y="310">x₁</text><text x="53" y="22">x₂</text>
+   ${lines}${line(p.c,s.z,'#ea580c','等目標值線','7 5')}
+   <circle cx="${X(s.x[0])}" cy="${Y(s.x[1])}" r="7" fill="#dc2626" stroke="white" stroke-width="2"/>
+   <text x="250" y="355" text-anchor="middle" fill="#b91c1c">最佳解 (${s.x.map(num).join(', ')})</text></svg>
+   <div style="font-size:13px;overflow-wrap:anywhere">${legend}<br><span class="shadow">■ 可行區域</span>　<span style="color:#c2410c">┄ 等目標值線</span>　<span style="color:#b91c1c">● 最佳解</span></div>
+   <p>僅顯示視窗內的範圍。等式可能使可行區縮成線段或點。若有多個最佳解，標出其中一個。</p></div>`;
+}
+const el=id=>document.getElementById(id);
+const escapeText=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const num=v=>v!==0&&(Math.abs(v)<1e-6||Math.abs(v)>1e10)?v.toExponential(5):Number(v.toFixed(6)).toLocaleString('zh-TW',{maximumFractionDigits:6});
+const variable=i=>'x'+String(i+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const drinks=['義式濃縮','經典拿鐵','無糖美式','加糖美式','西西里咖啡'];
+const resources=['工時 (分)','義式豆 (g)','美式豆 (g)','鮮乳 (ml)','糖漿 (ml)'];
+const asRow=(a,op,b,name)=>({a,op,b,name});
+function shopModel({c,A,b}){
+  return {c,names:drinks,sense:'max',free:zeros(5),rows:A.map((a,i)=>asRow(a,'≤',b[i],resources[i]))};
+}
+function showView(general){
+  el('shop').hidden=general;el('linear').hidden=!general;
+  el('coffeeTab').setAttribute('aria-pressed',String(!general));
+  el('linearTab').setAttribute('aria-pressed',String(general));
+  el('jump').href=general?'#solution':'#coffeeAnalysis';
+  el('jump').textContent=general?'求解結果 ↓':'數學模型與資源分析 ↓';
+  window.scrollTo(0,0);
+}
+function expr(a) {
+  let s='';
+  a.forEach((v,i)=>{
+    if(v===0)return;
+    s+=(v<0?' − ':s?' + ':'')+(Math.abs(v)===1?'':String(Math.abs(v)))+variable(i);
+  });
+  return s.trim()||'0';
+}
+function mathHTML(p,integer=false){
+  const labels=p.names.map((t,i)=>escapeText(t)===variable(i)?variable(i):variable(i)+'＝'+escapeText(t)).join('、');
+  const group=f=>p.c.map((_,i)=>!!p.free[i]===f?variable(i):'').filter(Boolean).join(', ');
+  return `<p>${labels}</p><div class="equations"><b>${p.sense==='max'?'Max':'Min'} Z = ${expr(p.c)}</b>
+    <span>限制條件　subject to</span>${p.rows.map(r=>`<div>${expr(r.a)} ${r.op} ${r.b}　<small>${escapeText(r.name)}</small></div>`).join('')||'無額外限制式'}
+    <span>變數範圍</span>${group(false)?group(false)+(integer?' 為非負整數':' ≥ 0')+'<br>':''}${group(true)?group(true)+' 為自由變數（可正可負）':''}</div>`;
+}
+function solutionHTML(p,s,coffee=false){
+  const max=p.sense==='max';
+  if(s.status==='infeasible')return '<div class="problem"><strong>無可行解（Infeasible）</strong>找不到同時滿足全部限制的數值。請檢查上下限、等式和非負設定。此時沒有最佳值或影子價格。</div>';
+  if(s.status==='unbounded')return `<div class="problem"><strong>無界解（Unbounded）</strong>存在可行方案，但目標可以持續${max?'增加':'降低'}，沒有有限最佳值。請檢查缺少的${max?'資源上限':'需求下限'}、係數正負或自由變數。</div>`;
+  const exactNames=p.names.map((name,i)=>`${variable(i)}*${name===variable(i)?'':'（'+escapeText(name)+'）'} = <b>${num(s.x[i])}</b>`);
+  const binds=[],effects=[];
+  const records=s.analysis.map(({lhs,gap,price},i)=>{
+    const r=p.rows[i],label=escapeText(r.name),kind=r.op==='≤'?'Slack':r.op==='≥'?'Surplus':'等式';
+    if(!gap)binds.push(label);
+    if(price)effects.push(`${label}的右端值每增加 1 單位，${coffee?'總毛利':'Z*'}約${price>0?'增加':'減少'} ${num(Math.abs(price))}${coffee?' 元':''}`);
+    return `<tr><td>${label}</td><td>${num(lhs)}</td><td>${r.op}</td><td>${num(r.b)}</td><td class="${gap?'':'binding'}">${gap?'非緊束':'緊束'}</td><td>${kind} ${num(gap)}</td><td class="shadow">${num(price)}</td></tr>`;
+  }).join('');
+  const meaning=coffee?'依此比例安排產量可達理論最高毛利。實際整杯排程請看首頁清單。':
+    (p.names.length===2&&p.names[0]==='產品 A'&&p.names[1]==='產品 B'&&max?`生產 A 產品 ${num(s.x[0])} 單位、B 產品 ${num(s.x[1])} 單位，可得到最大目標值 ${num(s.z)}。`:
+    `依上列數量配置，可在所有限制下使目標值${max?'最高':'最低'}。${max?'若係數代表單位毛利，Z* 就是最高總毛利。':'若係數代表單位成本，Z* 就是最低總成本。'}`);
+  return `<div class="answer"><strong>${max?'最大值':'最小值'} Z* = ${num(s.z)}${coffee?' 元':''}</strong>${exactNames.join('　')}<br>${meaning}</div>
+    <h3>限制式與敏感度分析</h3>
+    ${records?`<div class="scroll"><table class="analysisTable"><thead><tr><th>限制式</th><th>左側值</th><th>符號</th><th>右端值</th><th>狀態</th><th>Slack / Surplus</th><th>影子價格</th></tr></thead><tbody>${records}</tbody></table></div>
+    <p>${binds.length?'緊束限制（Binding）有 '+binds.join('、')+'，左側值等於右端值。':'所有列出的限制都未達邊界。'}非緊束（Nonbinding）表示上限仍有餘量（Slack）或已超出最低需求（Surplus）。</p>
+    <p><b>影子價格（Shadow Price）</b>　其他條件固定且最佳基底不變時，${effects.length?effects.join('。'):'本組影子價格皆為 0'}。</p>
+    <p>緊束限制也可能有零影子價格。轉折點的價格可能不唯一，大幅調整或改變等式右端值時請重新求解。${coffee?'價格以連續模型計算，整杯利潤未必同步變動。':''}</p>`:'<p>沒有額外限制式可分析。</p>'}`;
+}
+function loadExample(key){
+  let p={sense:'max',names:['產品 A','產品 B'],free:[false,false],c:[20,15],rows:[asRow([2,1],'≤',20,'工時'),asRow([1,3],'≤',35,'原料')]};
+  if(key==='min')p={...p,sense:'min',c:[5,8],names:['原料 A','原料 B'],rows:[asRow([2,1],'≥',10,'蛋白質'),asRow([1,2],'≥',11,'纖維')]};
+  if(key==='equal')p={...p,rows:[asRow([1,1],'=',10,'總產量'),asRow([1,0],'≤',6,'A 上限'),asRow([0,1],'≥',2,'B 訂單')]};
+  if(key==='no')p.rows=[asRow([1,1],'≥',8,'最低需求'),asRow([1,1],'≤',5,'產能')];
+  if(key==='infinite')p.rows=[asRow([1,1],'≥',5,'最低需求')];
+  if(key==='blank')p={...p,c:[0,0],names:['',''],rows:[asRow([0,0],'≤',0,'')]};
+  if(key==='coffee'){
+    if(!validStore()){el('template').value='';alert('請先修正咖啡店的輸入。');return;}
+    p=shopModel(getParams());
+  }
+  el('template').value=key;
+  renderMatrix(p);
+  if(key!=='blank')solveCustom(false);
+}
+const field=(id,v,label,type='number')=>`<input aria-label="${label}" id="${id}" type="${type}" ${type==='text'?'maxlength="24"':'step="any" required'} value="${escapeText(v)}">`;
+function renderMatrix(p){
+  const n=p.c.length;
+  el('direction').value=p.sense;el('dimension').value=n;
+  const cols=fn=>p.c.map((_,i)=>'<td>'+fn(i)+'</td>').join('');
+  el('matrix').innerHTML=`<table aria-label="目標與限制式係數"><tbody>
+  <tr><th>決策變數</th>${cols(variable)}<th colspan="3"></th></tr>
+  <tr><th>名稱</th>${cols(i=>field('vn'+i,p.names[i],variable(i)+' 名稱','text'))}<td colspan="3">可自行命名</td></tr>
+  <tr><th>目標係數</th>${cols(i=>field('vc'+i,p.c[i],variable(i)+' 目標係數'))}<td colspan="3">Z</td></tr>
+  <tr><th>非負</th>${cols(i=>`<input id="nn${i}" aria-label="${variable(i)} 非負" type="checkbox" ${p.free[i]?'':'checked'}>`)}<td colspan="3">取消即允許負值</td></tr>
+  <tr><th>限制名稱</th>${cols(variable)}<th>符號</th><th>右端值 RHS</th><th></th></tr>
+  ${p.rows.map((r,j)=>`<tr><td>${field('rn'+j,r.name,'限制 '+(j+1)+' 名稱','text')}</td>${cols(i=>field('a'+j+'_'+i,r.a[i],`限制 ${j+1} ${variable(i)} 係數`))}
+  <td><select aria-label="限制 ${j+1} 符號" id="op${j}">${['≤','=','≥'].map(op=>`<option ${r.op===op?'selected':''}>${op}</option>`).join('')}</select></td>
+  <td>${field('rhs'+j,r.b,'限制 '+(j+1)+' 右端值')}</td><td><button class="delete" aria-label="刪除限制 ${j+1}" onclick="resizeModel(-1,${j})">刪除</button></td></tr>`).join('')}
+  </tbody></table>`;
+  el('matrix').dataset.n=n;el('matrix').dataset.m=p.rows.length;
+  el('sizeNote').textContent=`${n} 個變數 · ${p.rows.length} / 40 列限制`;
+  el('addRow').disabled=p.rows.length>=40;
+  refreshModel(false);
+}
+function readMatrix(raw=false){
+  const n=+el('matrix').dataset.n,m=+el('matrix').dataset.m;
+  if(!raw&&+el('dimension').value!==n)throw Error('決策變數個數請填 1 至 20 的整數。');
+  function value(id){
+    const v=el(id).value;
+    if(raw)return v;
+    if(v===''||!Number.isFinite(+v)||Math.abs(+v)>1e10||(+v!==0&&Math.abs(+v)<1e-9))
+      throw Error(el(id).getAttribute('aria-label')+' 請填 0 或絕對值介於 10⁻⁹ 至 10¹⁰ 的數字。');
+    return +v;
+  }
+  const name=(id,alt)=>el(id).value.trim()||(raw?'':alt);
+  const list=fn=>Array.from({length:n},(_,i)=>fn(i));
+  return {sense:el('direction').value,c:list(i=>value('vc'+i)),names:list(i=>name('vn'+i,variable(i))),
+    free:list(i=>!el('nn'+i).checked),rows:Array.from({length:m},(_,j)=>asRow(list(i=>value('a'+j+'_'+i)),el('op'+j).value,value('rhs'+j),name('rn'+j,'限制 '+(j+1))))};
+}
+function resizeModel(delta=0,index){
+  const n=+el('dimension').value;
+  if(!Number.isInteger(n)||n<1||n>20){refreshModel();return;}
+  const p=readMatrix(true);
+  const adjust=(a,def)=>Array.from({length:n},(_,i)=>a[i]??def);
+  p.c=adjust(p.c,0);p.names=adjust(p.names,'');p.free=adjust(p.free,false);
+  p.rows.forEach(r=>r.a=adjust(r.a,0));
+  if(delta===1&&p.rows.length<40)p.rows.push(asRow(zeros(n),'≤',0,''));
+  if(delta===-1)p.rows.splice(index,1);
+  el('template').value='';renderMatrix(p);
+}
+function refreshModel(dirty=true){
+  if(dirty)el('template').value='';
+  el('solution').innerHTML='<h3>03　求解結果</h3><p>輸入完成後，按「求解」計算新方案。</p>';
+  try{el('preview').innerHTML=mathHTML(readMatrix());}
+  catch(e){el('preview').textContent=e.message;}
+}
+function solveCustom(focus=true){
+  const out=el('solution');
+  try{
+    const p=readMatrix(),s=solveLP(p);
+    const fig=p.c.length===2&&s.status==='optimal'?plot(p,s):'';
+    out.innerHTML='<h3>03　求解結果</h3>'+(fig?'<div class="reportGrid"><div>'+solutionHTML(p,s)+'</div>'+fig+'</div>':solutionHTML(p,s));
+  }catch(e){out.innerHTML='<div class="problem">'+escapeText(e.message)+'</div>';}
+  if(focus){out.focus({preventScroll:true});out.scrollIntoView({block:'start'});}
+}
+el('matrix').addEventListener('input',()=>refreshModel());
+el('direction').addEventListener('change',()=>refreshModel());
+el('dimension').addEventListener('input',()=>refreshModel());
+el('dimension').addEventListener('change',()=>resizeModel());
+el('dimension').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
+loadExample('max');
+
+  let lastOptimalSol = [0, 0, 0, 0, 0];
 
   function normalizeBeanPrice(id) {
     const el = document.getElementById(id);
@@ -337,7 +743,7 @@
       parseFloat(document.getElementById('resMilk').value) || 0,
       parseFloat(document.getElementById('resSyrup').value) || 0
     ];
-    return {c, A, b};
+    return {c:c.map(v=>+v.toFixed(8)), A, b:b.map(v=>+v.toFixed(8))};
   }
 
   function drawLineChart(dataPoints, currentLabor, currentZ) {
@@ -351,7 +757,7 @@
     const plotH = h - padTop - padBottom;
     const maxZVal = Math.max(...dataPoints.map(d => d.z));
     const maxZ = Math.ceil((maxZVal * 1.15) / 1000) * 1000 || 8000;
-    const maxL = 1500;
+    const maxL = dataPoints[dataPoints.length-1].labor;
 
     function getX(l) { return padLeft + (l / maxL) * plotW; }
     function getY(z) { return padTop + plotH - (z / maxZ) * plotH; }
@@ -364,7 +770,7 @@
     }
 
     ctx.textAlign = 'center';
-    [0, 300, 600, 900, 1200, 1500].forEach(val => {
+    Array.from({length:6},(_,i)=>maxL*i/5).forEach(val => {
       let x = getX(val);
       ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, padTop + plotH); ctx.stroke();
       ctx.fillText(`${val}`, x, padTop + plotH + 16);
@@ -389,7 +795,7 @@
     ctx.strokeStyle = '#dc2626'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath();
     ctx.moveTo(cx, padTop + plotH); ctx.lineTo(cx, cy); ctx.lineTo(padLeft, cy); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
-    ctx.textAlign = 'left'; ctx.fillText(`目前設定 (${currentLabor}分, $${Math.round(currentZ).toLocaleString()})`, cx + 8, cy - 8);
+    ctx.textAlign = cx>w/2?'right':'left'; ctx.fillText(`目前設定 (${currentLabor}分, $${Math.round(currentZ).toLocaleString()})`, cx + (cx>w/2?-8:8), cy - 8);
   }
 
   // 以右側排程表實際顯示的整數杯數，統一計算五種資源的用量、瓶頸與庫存耗用。
@@ -400,9 +806,9 @@
     const percent = used.map((qty, i) => b[i] > 0 ? qty / b[i] * 100 : (qty > 0 ? Infinity : 0));
     const tol = i => Math.max(1e-7, Math.abs(b[i]) * 1e-8);
     const over = used.map((qty, i) => i).filter(i => used[i] > b[i] + tol(i));
-    const full = used.map((qty, i) => i).filter(i => b[i] > 0 && Math.abs(used[i] - b[i]) <= tol(i));
+    const full = used.map((qty, i) => i).filter(i => Math.abs(used[i] - b[i]) <= tol(i));
     const near = used.map((qty, i) => i).filter(i => b[i] > 0 && used[i] < b[i] - tol(i) && percent[i] >= 95);
-    const fmt = i => `${resourceNames[i]} ${Number.isFinite(percent[i]) ? percent[i].toFixed(1) + '%' : '超額'}`;
+    const fmt = i => b[i]===0&&used[i]===0?resourceNames[i]+'（可用量為 0）':`${resourceNames[i]} ${Number.isFinite(percent[i]) ? percent[i].toFixed(1) + '%' : '超額'}`;
 
     const kpiLabor = document.getElementById('kpiLabor');
     kpiLabor.textContent = b[0] > 0 ? `${percent[0].toFixed(1)}%` : (used[0] > 0 ? '超額' : '0.0%');
@@ -440,38 +846,62 @@
       ? leading.map(i => resourceNames[i]).join('、') : '依最佳解整數杯數計算';
   }
 
-  function solveModel() {
-    if (["milkPackMl","syrupPackMl"].some(id => !(Number(document.getElementById(id).value)>0))) return;
-    const {c, A, b} = getParams();
-    const baseSol = runSimplex(c, A, b);
-
-    if(baseSol.feasible) {
-      lastOptimalSol = baseSol.sol.map(v => Math.max(0, Math.round(v)));
-      document.getElementById('kpiProfit').innerText = `$ ${Math.round(baseSol.optimalZ).toLocaleString()}`;
-      updateResourceKPIs(lastOptimalSol, A, b);
-
-      const names = ['義式濃縮 (x₁)', '經典拿鐵 (x₂)', '無糖美式 (x₃)', '加糖美式 (x₄)', '西西里咖啡 (x₅)'];
-      let html = '';
-      lastOptimalSol.forEach((val, i) => {
-        html += `<tr><td>${names[i]}</td><td><b>${val} 杯</b></td><td>$ ${c[i].toFixed(2)}</td><td>$ ${Math.round(val*c[i]).toLocaleString()}</td></tr>`;
-      });
-      document.getElementById('planBody').innerHTML = html;
-      const integerProfit = lastOptimalSol.reduce((sum, n, i) => sum + n * c[i], 0);
-      document.getElementById('planIntegerNote').textContent =
-        `表中整數杯數的預估毛利為 NT$ ${integerProfit.toLocaleString('zh-TW', {maximumFractionDigits:2})}；上方 Z* 為連續線性規劃理論值，四捨五入後不一定是最佳整數解。`;
-
-      let dataPoints = [];
-      for(let l = 0; l <= 1500; l += 50) {
-        let bTemp = [...b]; bTemp[0] = l;
-        let s = runSimplex(c, A, bTemp);
-        dataPoints.push({ labor: l, z: s.feasible ? s.optimalZ : 0 });
-      }
-      drawLineChart(dataPoints, b[0], baseSol.optimalZ);
-      runSimulation();
+  const shopInputs=Array.from(document.querySelectorAll('#shop .main-grid > .panel:first-child input:not([readonly])'));
+  function validStore(){
+    return shopInputs.every(e=>e.value!==''&&Number(e.value)>=0&&Number(e.value)<=1e8&&(!e.id.endsWith('PackMl')||Number(e.value)>0));
+  }
+  function showMinimumModel(){
+    const out=el('minFormula');
+    if(!validStore()||el('fixedCost').value===''||+el('fixedCost').value<0){out.textContent='請確認固定成本與資源設定。';return;}
+    const p=shopModel(getParams()),which=el('breakEvenDrink').value;
+    p.rows.push(asRow(p.c,'≥',+el('fixedCost').value,'支付每日固定成本'));
+    if(which!=='all'){
+      const a=Array(5).fill(1);a[+which]=0;
+      p.rows.push(asRow(a,'=',0,'其餘品項皆為 0'));
     }
+    out.innerHTML=mathHTML({...p,c:Array(5).fill(1),sense:'min'},true);
+  }
+  function clearStore(msg){
+    el('planBody').textContent='';
+    for(const id of ['kpiProfit','kpiLabor','kpiStock','kpiBinding'])el(id).textContent='—';
+    for(const id of ['kpiStockDetails','kpiBindingDetails','storeMath','minFormula'])el(id).textContent='';
+    el('storeReport').textContent=el('planIntegerNote').textContent=el('simVerdict').textContent=msg;
+    el('breakEvenResult').style.display='none';
+    const chart=el('sensitivityChart');chart.getContext('2d').clearRect(0,0,chart.width,chart.height);
+    lastOptimalSol=null;
+  }
+  function solveModel(){
+    if(!validStore()){clearStore('請將飲料與資源欄位填入 0 到一億的數值，瓶裝容量必須大於 0。');return;}
+    try{
+      const {c,A,b}=getParams(),p=shopModel({c,A,b}),sol=solveLP(p);
+      if(sol.status!=='optimal'){clearStore('請檢查資源與製作時間。');return;}
+      const plan=integerPlan(p,sol);
+      lastOptimalSol=plan.best;
+      el('kpiProfit').textContent='$ '+num(sol.z);
+      updateResourceKPIs(lastOptimalSol,A,b);
+      el('storeMath').innerHTML=mathHTML(p);
+      el('storeReport').innerHTML=solutionHTML(p,sol,true);
+      el('planBody').innerHTML=lastOptimalSol.map((v,i)=>`<tr><td>${drinks[i]} (${variable(i)})</td><td><b>${v} 杯</b></td><td>$ ${c[i].toFixed(2)}</td><td>$ ${num(v*c[i])}</td></tr>`).join('');
+      el('planIntegerNote').textContent=`整杯排程的預估毛利為 NT$ ${num(dot(lastOptimalSol,c))}。${plan.capped?'已達搜尋上限，目前為可行方案，尚未證明最佳。':'已確認整數最佳解。'}上方 Z* 為連續模型的理論值，資源使用率依整杯計算。`;
+      el('planHeading').textContent=plan.capped?'可行生產排程（整杯）':'🎯 最佳生產量排程清單';
+      const end=Math.max(1500,Math.ceil(b[0]/1200)*1500);
+      const data=Array.from({length:31},(_,i)=>{
+        const labor=end*i/30;
+        const test=shopModel({c,A,b:[labor,...b.slice(1)]});
+        return {labor,z:solveLP(test).z};
+      });
+      data.push({labor:b[0],z:sol.z});
+      drawLineChart(data.sort((u,v)=>u.labor-v.labor),b[0],sol.z);
+      runSimulation();
+      showMinimumModel();
+    }catch(e){clearStore(e.message);}
   }
 
   function runSimulation() {
+    if(!validStore())return;
+    if(Array.from(document.querySelectorAll('.sim-inputs input')).some(e=>!e.value||+e.value<0||!Number.isSafeInteger(+e.value))){
+      el('simVerdict').textContent='請填入非負整數杯數。';return;
+    }
     const {c, A, b} = getParams();
     const simSol = [
       Math.max(0, parseFloat(document.getElementById('sim_x1').value) || 0),
@@ -489,11 +919,11 @@
 
     usages.forEach((used, i) => {
       const limit = b[i]; const pct = limit > 0 ? (used / limit) * 100 : 0;
-      const isOver = used > limit;
-      if (isOver) { hasViolation = true; overMessages.push(`超額耗用 ${(used - limit).toFixed(0)} ${units[i]}`); }
-      document.getElementById(`label_sim_${barIds[i]}`).innerText = `${used.toFixed(0)} / ${limit} ${units[i]} (${pct.toFixed(1)}%)`;
+      const isOver = used > limit+1e-8;
+      if (isOver) { hasViolation = true; overMessages.push(`${resources[i]} 超額耗用 ${num(used-limit)} ${units[i]}`); }
+      document.getElementById(`label_sim_${barIds[i]}`).innerText = `${num(used)} / ${limit} ${units[i]} (${pct.toFixed(1)}%)`;
       const fillEl = document.getElementById(`bar_sim_${barIds[i]}`);
-      fillEl.style.width = `${Math.min(100, pct)}%`;
+      fillEl.style.width = `${isOver?100:Math.min(100, pct)}%`;
       fillEl.style.backgroundColor = isOver ? '#dc2626' : (pct >= 95 ? '#f59e0b' : '#16a34a');
     });
 
@@ -503,13 +933,14 @@
       verdictEl.innerHTML = `❌ 【不可行排程方案】：已有資源耗盡爆表！<br>• 異常：${overMessages.join('、')}。`;
     } else {
       verdictEl.style.background = '#f0fdf4'; verdictEl.style.border = '1px solid #bbf7d0'; verdictEl.style.color = '#166534';
-      const simFull = usages.map((used, i) => i).filter(i => b[i] > 0 && Math.abs(usages[i]-b[i]) <= Math.max(1e-7, b[i]*1e-8));
+      const simFull = usages.map((used, i) => i).filter(i => Math.abs(usages[i]-b[i]) <= Math.max(1e-7, b[i]*1e-8));
       const simNames = ['工時', '義式豆', '美式豆', '鮮乳', '糖漿'];
-      verdictEl.innerHTML = `✔ 【可行排程方案】：資源皆在門市限額內！<br>• 此組合預估總毛利：<b>$ ${Math.round(totalSimProfit).toLocaleString()} 元</b>。${simFull.length ? `<br>• ⚠ 已達上限：${simFull.map(i=>simNames[i]).join('、')}（${simFull.length} 項）` : ''}`;
+      verdictEl.innerHTML = `✔ 【可行排程方案】：資源皆在門市限額內！<br>• 此組合預估總毛利：<b>$ ${num(totalSimProfit)} 元</b>。${simFull.length ? `<br>• ⚠ 已達上限：${simFull.map(i=>simNames[i]).join('、')}（${simFull.length} 項）` : ''}`;
     }
   }
 
   function loadOptimalIntoSim() {
+    if(!lastOptimalSol)return;
     ['sim_x1', 'sim_x2', 'sim_x3', 'sim_x4', 'sim_x5'].forEach((id, i) => document.getElementById(id).value = lastOptimalSol[i]);
     runSimulation();
   }
@@ -521,11 +952,11 @@
     output.style.display = 'block';
     const fixed = Number(document.getElementById('fixedCost').value);
     const {c, A, b} = getParams();
-    const names = ['義式濃縮', '經典拿鐵', '無糖美式', '加糖美式', '西西里咖啡'];
+    const names = drinks;
     const selectedMode = document.getElementById('breakEvenDrink').value;
     const onlyDrink = selectedMode === 'all' ? null : Number(selectedMode);
-    if (!Number.isFinite(fixed) || fixed < 0 || [...b, ...A.flat()].some(v => !Number.isFinite(v) || v < 0) || c.some(v => !Number.isFinite(v)) || ["priceEB","priceAB","priceMilk","priceSyrup",...Array.from({length:5},(_,i)=>"other"+(i+1))].some(id => Number(document.getElementById(id).value)<0) || ["milkPackMl","syrupPackMl"].some(id => !(Number(document.getElementById(id).value)>0))) {
-      output.textContent = '請輸入有效的非負成本、工時與庫存數字。'; return;
+    if (!validStore() || el('fixedCost').value==='' || !Number.isFinite(fixed) || fixed>1e10 || (fixed>0&&fixed<0.01) || fixed < 0 || [...b, ...A.flat()].some(v => !Number.isFinite(v) || v < 0) || c.some(v => !Number.isFinite(v)) || ["priceEB","priceAB","priceMilk","priceSyrup",...Array.from({length:5},(_,i)=>"other"+(i+1))].some(id => Number(document.getElementById(id).value)<0) || ["milkPackMl","syrupPackMl"].some(id => !(Number(document.getElementById(id).value)>0))) {
+      output.textContent = '請確認成本、工時與庫存皆非負，固定成本為 0 或 0.01 到 100 億元。'; return;
     }
     if (fixed === 0) {
       renderBreakEvenResult([0,0,0,0,0], fixed, c, false, onlyDrink);
@@ -570,7 +1001,8 @@
     if (c[order[0]] <= 0) {
       output.textContent = '所有飲品單杯貢獻毛利皆小於或等於 0，無法靠增加銷售支付固定成本。'; return;
     }
-    const maxEach = c.map((_,i) => Math.min(100000, ...A.map((row,r) => row[i] > 0 ? Math.floor((b[r]+1e-8)/row[i]) : 100000)));
+    const maxEach = c.map((_,i) => Math.min(...A.map((row,r) => row[i] > 0 ? Math.floor((b[r]+1e-8)/row[i]) : Infinity)));
+    if(solveLP(shopModel({c,A,b})).z+1e-8<fixed){output.textContent='目前資源下的理論最高毛利不足以支付固定成本。';return;}
     const remaining = b.slice();
     let best = null, bestCount = Infinity, visited = 0, capped = false;
     const cap = 350000;
@@ -584,10 +1016,11 @@
       const topMargin = c[order[pos]];
       if (topMargin <= 0 || count + Math.ceil((fixed-profit-1e-8)/topMargin) >= bestCount) return;
       const idx = order[pos];
-      let limit = Math.min(maxEach[idx], bestCount === Infinity ? 100000 : bestCount-count-1);
+      let limit = Math.min(maxEach[idx], bestCount === Infinity ? Infinity : bestCount-count-1);
       A.forEach((row,r) => { if (row[idx] > 0) limit = Math.min(limit, Math.floor((remaining[r]+1e-8)/row[idx])); });
       limit = Math.min(limit, Math.ceil((fixed-profit)/c[idx]));
       for (let q=limit; q>=0; q--) {
+        if(bestCount<=Math.ceil((fixed-1e-8)/c[order[0]]))break;
         quantities[idx] = q;
         for (let r=0;r<b.length;r++) remaining[r] -= A[r][idx]*q;
         search(pos+1, count+q, profit+c[idx]*q, quantities);
@@ -619,10 +1052,10 @@
       <div class="break-even-mode">☕ ${modeLabel}</div>
       <div style="font-weight:bold;color:#0f766e;">📋 各飲品最低銷售杯數</div>
       <div class="break-even-count">${fmt(cupCount)} 杯 <span style="font-size:14px;color:#64748b;font-weight:500;">${capped?'目前找到的可行方案':'最少需銷售'}</span></div>
-      <table aria-label="最少銷售杯數各飲品明細">
+      <div class="scroll"><table aria-label="最少銷售杯數各飲品明細">
         <thead><tr><th>飲料品項</th><th>建議杯數</th><th>單杯毛利</th><th>毛利貢獻</th></tr></thead>
         <tbody>${rows}<tr class="break-even-total"><td>總計</td><td>${fmt(cupCount)} 杯</td><td>—</td><td>NT$ ${fmt(contribution)}</td></tr></tbody>
-      </table>
+      </table></div>
       <div class="break-even-summary">
         營業額：<b>NT$ ${fmt(revenue)}</b><br>
         總貢獻毛利：<b>NT$ ${fmt(contribution)}</b><br>
@@ -648,9 +1081,10 @@
         updateDrinkCosts();
       });
     });
-    document.querySelectorAll('input[type="number"]').forEach(el => {
+    document.querySelectorAll('#shop input[type="number"]:not([id^="sim_"])').forEach(el => {
       el.addEventListener('input', () => {
         updateDrinkCosts();
+        showMinimumModel();
         document.getElementById('breakEvenResult').style.display = 'none';
       });
     });
@@ -663,6 +1097,7 @@
     productionInputIds.forEach(id => {
       document.getElementById(id).addEventListener('change', solveModel);
     });
+    el('fixedCost').addEventListener('change',calculateBreakEven);
     updateDrinkCosts();
     solveModel();
     calculateBreakEven();
@@ -670,3 +1105,4 @@
 </script>
 </body>
 </html>
+
