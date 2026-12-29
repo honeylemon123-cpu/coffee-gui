@@ -243,6 +243,31 @@ table,.money td,.money th,th{font-size:12px}
  #solution .figure p{font-size:13px}
 }
 
+/* 工時與成本 */
+.payFields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.payFields label{display:block;font-size:14px;font-weight:600}
+.payFields input{margin-top:5px}
+.costStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.costStrip>div{padding:9px 12px;border-radius:12px;background:#faf6ef;min-width:0}
+.costStrip span,.costStrip strong{display:block;overflow-wrap:anywhere}
+.costStrip span{font-size:12px;color:var(--muted)}
+.costStrip strong{font-size:17px;color:var(--ink)}
+.costStrip>div:last-child{background:#e5f5ed}
+.costStrip>div:last-child strong{color:var(--green)}
+.costStrip strong.loss{color:#ac463a!important}
+.costStrip>div:last-child:has(.loss){background:#ffebe7}
+#netCard{margin:0 0 14px}
+#netCard .costStrip{margin:0}
+#chartMetrics{margin-top:7px}
+#chartMetrics>div{padding:8px 10px}
+#chartMetrics strong{font-size:16px}
+#netComparison{font-size:12px;text-align:center;margin:6px 0 0}
+.chartLegend{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px}
+.chartLegend span{display:flex;align-items:center;gap:5px}
+.chartLegend i{width:20px;height:0;border-top:3px solid #187b6a}
+.chartLegend span+span i{border-top:2px dashed #b67b35}
+#minimum .costStrip{margin-bottom:10px}
+@media(max-width:700px){.payFields{grid-template-columns:repeat(2,minmax(0,1fr))}.costStrip strong{font-size:14px}.costStrip>div{padding:7px 8px}.costStrip span{font-size:11px}#chartMetrics strong{font-size:14px}}
 </style>
 </head>
 <body>
@@ -294,6 +319,14 @@ table,.money td,.money th,th{font-size:12px}
       <div class="bar"><h2 id="planHeading">今日建議排程</h2><a class="textLink" href="#drinks">改售價與成本 →</a></div>
       <div class="scroll"><table class="money"><thead><tr><th>飲品</th><th>建議杯數</th><th>每杯毛利</th><th>合計毛利</th></tr></thead><tbody id="planBody"></tbody></table></div>
       <p id="planIntegerNote"></p>
+      <div id="netCard" aria-live="polite">
+       <div class="costStrip">
+        <div><span>每日人事成本</span><strong id="planLaborCost">—</strong></div>
+        <div><span>其他固定成本</span><strong id="planOtherCost">—</strong></div>
+        <div><span id="planNetLabel">預估淨利（整杯）</span><strong id="planNet">—</strong></div>
+       </div>
+       <p style="font-size:12px">淨利＝整杯毛利－人事成本－其他固定成本。假設製作的飲料均售出。</p>
+      </div>
       <a class="primary" href="#minimum">算最小值 · 至少賣幾杯能保本？　→</a>
      </article>
      <article class="chartCard">
@@ -302,11 +335,20 @@ table,.money td,.money th,th{font-size:12px}
       <svg id="sensitivityChart" viewBox="0 0 560 264" role="slider" tabindex="0" aria-label="總工時（分鐘）" aria-describedby="chartHelp" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="720">
         <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#63c6af" stop-opacity=".4"/><stop offset="1" stop-color="#abe4d4" stop-opacity=".08"/></linearGradient></defs>
         <g id="ticks"></g><path id="area" fill="url(#fill)"/><path id="curve" fill="none" stroke="#187b6a" stroke-width="3.5" stroke-linejoin="round"/>
+        <path id="netCurve" stroke="#b67b35" stroke-width="2.8" stroke-dasharray="7 4" fill="none" stroke-linejoin="round"/>
+        <circle id="netDot" r="5" fill="#b67b35" stroke="white" stroke-width="2"/>
         <path id="guides" stroke="#df535a" stroke-dasharray="4 4" fill="none"/>
         <g id="handle"><circle r="20" fill="#fb6c70" opacity=".2"/><circle id="redDot" r="9" fill="#ed414a" stroke="white" stroke-width="3"/></g>
       </svg>
+      <div class="chartLegend" aria-hidden="true"><span><i></i>最高毛利</span><span><i></i>扣除成本後淨利（連續模型）</span></div>
       <div class="scrub"><button id="less" aria-label="減少 15 分鐘">−</button><output id="reading" aria-live="polite"></output><button id="more" aria-label="增加 15 分鐘">＋</button></div>
       <p id="hourInfo"></p>
+      <div id="chartMetrics" class="costStrip">
+        <div><span>此工時人事成本</span><strong id="chartLaborCost">—</strong></div>
+        <div><span>總固定支出</span><strong id="chartTotalCost">—</strong></div>
+        <div><span>理論淨利</span><strong id="chartNet">—</strong></div>
+      </div>
+      <p id="netComparison"></p>
      </article>
     </div>
   </section>
@@ -320,14 +362,32 @@ table,.money td,.money th,th{font-size:12px}
   </section>
   <section id="inventory" class="page" hidden>
     <div class="title"><h1>今天有多少人力和原料？</h1><a class="textLink" href="#drinks">看飲品配方 →</a></div>
-    <article><div class="shift"><h2>排班</h2><label>排班人數（人）<input type="number" id="resEmp" value="2"></label><label>每人時數（小時）<input type="number" step="any" id="resHrs" value="6"></label><strong id="totalTime"></strong></div></article>
+    <article>
+      <div class="bar"><h2>排班與每日支出</h2><strong id="totalTime" style="color:var(--green)"></strong></div>
+      <div class="payFields">
+        <label>排班人數（人）<input type="number" id="resEmp" value="2" min="0" step="1"></label>
+        <label>每人時數（小時）<input type="number" step="any" id="resHrs" value="6" min="0"></label>
+        <label>每人時薪（元／小時）<input type="number" id="hourlyWage" value="200" min="0" step="0.01"></label>
+        <label>其他每日固定成本（元）<input type="number" id="otherFixed" value="200" min="0" step="0.01"></label>
+      </div>
+      <div class="costStrip">
+        <div><span>每日人事成本</span><strong id="dailyLabor">—</strong></div>
+        <div><span>其他固定成本</span><strong id="dailyOther">—</strong></div>
+        <div><span>每日總固定支出</span><strong id="dailyTotal">—</strong></div>
+      </div>
+      <p style="font-size:12px">人事成本＝人數 × 每人工時 × 時薪，包含排班時的等待時間。其他固定成本可填每日租金等支出，請勿重複算入薪資或單杯成本。</p>
+    </article>
     <div class="pair stock"><article><h2>咖啡豆</h2><p>每包 500 公克，價格填整包的整數金額。</p><div class="fields"><div class="field-group"><label for="resEB">義式豆庫存（包）</label><input type="number" id="resEB" value="9"></div><div class="field-group"><label for="priceEB">義式豆每包價格（元）</label><input type="number" id="priceEB" value="500" min="0" step="1" inputmode="numeric"></div><div class="field-group"><label for="resAB">美式豆庫存（包）</label><input type="number" id="resAB" value="12"></div><div class="field-group"><label for="priceAB">美式豆每包價格（元）</label><input type="number" id="priceAB" value="500" min="0" step="1" inputmode="numeric"></div></div></article>
     <article><h2>鮮乳與糖漿</h2><p>總庫存和每瓶容量都用毫升（ml）。</p><div class="fields"><div class="field-group"><label for="resMilk">鮮乳總庫存</label><input type="number" id="resMilk" value="40000"></div><div class="field-group"><label for="resSyrup">糖漿總庫存</label><input type="number" id="resSyrup" value="3000"></div><div class="field-group"><label for="milkPackMl">鮮乳每瓶容量</label><input type="number" id="milkPackMl" value="1000" min="1" step="1" inputmode="numeric"></div><div class="field-group"><label for="syrupPackMl">糖漿每瓶容量</label><input type="number" id="syrupPackMl" value="1000" min="1" step="1" inputmode="numeric"></div><div class="field-group"><label for="priceMilk">鮮乳每瓶價格（元）</label><input type="number" id="priceMilk" value="65" min="0" step="1" inputmode="numeric"></div><div class="field-group"><label for="priceSyrup">糖漿每瓶價格（元）</label><input type="number" id="priceSyrup" value="102" min="0" step="1" inputmode="numeric"></div></div></article></div>
     <div class="actions"><a class="primary" href="#home">看更新後的排程 →</a></div>
   </section>
   <section id="minimum" class="page" hidden>
     <div class="title"><h1>至少要賣幾杯才不虧本？</h1><a class="textLink" href="#home">回排程總覽 →</a></div>
-    <div class="pair minGrid"><article id="breakEvenPanel"><h2>保本試算</h2><p>固定成本包括租金與固定人事費。請勿重複計入單杯成本。</p><div class="field-group"><label for="fixedCost">每天的固定成本（元）</label><input type="number" id="fixedCost" value="2600" min="0" step="0.01"></div>
+    <div class="pair minGrid"><article id="breakEvenPanel"><h2>保本試算</h2><p>每日總支出依照當前排班自動計算。<a class="textLink" href="#inventory">修改時薪與其他成本 →</a></p><div class="costStrip">
+          <div><span>人事成本</span><strong id="beLaborCost">—</strong></div>
+          <div><span>其他固定成本</span><strong id="beOtherCost">—</strong></div>
+          <div><span>總固定支出</span><strong id="beTotalCost">—</strong></div>
+        </div><input type="hidden" id="fixedCost" value="2600">
         <div class="break-even-choice">
           <label for="breakEvenDrink">打算賣哪些飲品？</label>
           <select id="breakEvenDrink" onchange="showMinimumModel();calculateBreakEven()">
@@ -417,10 +477,10 @@ table,.money td,.money th,th{font-size:12px}
  <div id="cafeHelp">
  <h2>咖啡店使用說明</h2>
  <ol>
-  <li><b>排班與庫存</b>　輸入人數、每人工時、原料庫存和進價。鮮乳每杯成本等於每瓶價格除以容量，再乘以用量。</li>
+  <li><b>排班與庫存</b>　輸入人數、每人工時、員工時薪、其他每日固定成本及原料庫存和進價。預設時薪 200 元及其他固定成本 200 元皆可修改。鮮乳每杯成本等於每瓶價格除以容量，再乘以用量。</li>
   <li><b>飲品設定</b>　填售價、其他單杯成本和製作時間。按品項的「成本明細」可看原料費。</li>
-  <li><b>排程總覽</b>　拖動紅點可調整總工時，排班人數保持不變。也可以按左右方向鍵微調 1 分鐘，或按加減鍵改 15 分鐘。放開後，整杯排程會重算。</li>
-  <li><b>損益兩平</b>　填入每日固定成本，選一款或自由搭配。預設加糖美式每杯毛利 43.97 元，59 杯還差 5.77 元，60 杯就能支付 2,600 元固定成本。自由搭配時，51 杯西西里也是一組保本方案。</li>
+  <li><b>排程總覽</b>　拖動紅點可調整總工時，排班人數保持不變。也可以按左右方向鍵微調 1 分鐘，或按加減鍵改 15 分鐘。拖動時會同步預覽人事成本、毛利與理論淨利。放開後，整杯排程與保本所需總支出會重算。</li>
+  <li><b>損益兩平</b>　每日固定支出由排班設定自動計算，選一款或自由搭配。預設加糖美式每杯毛利 43.97 元，59 杯還差 5.77 元，60 杯就能支付 2,600 元固定成本。自由搭配時，51 杯西西里也是一組保本方案。</li>
   <li><b>自訂試算</b>　帶入最佳解，多加 10 杯拿鐵看看哪項資源超量。「資源分析」會列出限制式、鬆弛量與影子價格。</li>
  </ol></div>
  <div id="lpHelp" hidden>
@@ -870,49 +930,88 @@ loadExample('max');
   const chart=el('sensitivityChart'),left=69,right=536,topY=38,bottom=224;
   let savedHours=el('resHrs').value,drag=null,graph=null;
   const hoursToMinutes=hours=>+(Number(hours)*Number(el('resEmp').value)*60).toFixed(8);
+  const roundMoney=v=>Math.round((v+Number.EPSILON)*100)/100;
   const shortMoney=v=>Number(v.toFixed(2)).toLocaleString('zh-TW',{maximumFractionDigits:2});
+  const moneyText=v=>(v<0?'−$ ':'$ ')+shortMoney(Math.abs(v));
+  // 一整天的薪資依排定工時支付；單杯毛利已扣除變動原料費。
+  function expensesAt(minutes){
+    const labor=roundMoney(minutes/60*Number(el('hourlyWage').value));
+    const other=roundMoney(Number(el('otherFixed').value));
+    return {labor,other,total:roundMoney(labor+other)};
+  }
+  function showCostValue(id,v){
+    const e=el(id);e.textContent=moneyText(v);e.classList.toggle('loss',v<0);
+  }
+  function syncExpenses(minutes){
+    const {labor,other,total}=expensesAt(minutes);
+    el('fixedCost').value=String(total);
+    for(const id of ['dailyLabor','planLaborCost','beLaborCost'])showCostValue(id,labor);
+    for(const id of ['dailyOther','planOtherCost','beOtherCost'])showCostValue(id,other);
+    for(const id of ['dailyTotal','beTotalCost'])showCostValue(id,total);
+    return total;
+  }
+  function updateChartCosts(min,z){
+    const {labor,total}=expensesAt(min);
+    const net=roundMoney(z-total);
+    const diff=roundMoney(net-graph.baseNet);
+    showCostValue('chartLaborCost',labor);
+    showCostValue('chartTotalCost',total);
+    showCostValue('chartNet',net);
+    el('netComparison').textContent='相比原排班（'+num(graph.baseMinutes)+' 分鐘），理論淨利'+(diff>0?'增加 '+moneyText(diff):diff<0?'減少 '+moneyText(-diff):'不變')+'。';
+  }
   function drawLineChart(c,A,b,z){
     const max=Math.max(1500,Math.ceil(hoursToMinutes(savedHours)/1200)*1500,Math.ceil(b[0]));
-    const key=JSON.stringify([max,c,A,b.slice(1)]);
+    const baseMinutes=hoursToMinutes(savedHours);
+    const key=JSON.stringify([max,c,A,b.slice(1),baseMinutes,+el('hourlyWage').value,+el('otherFixed').value]);
     if(graph?.key!==key){
       const pts=Array.from({length:61},(_,i)=>{
         const x=max*i/60;
         return [x,solveLP(shopModel({c,A,b:[x,...b.slice(1)]})).z];
       });
-      const peak=pts.at(-1)[1]||1;
-      const step=10**Math.floor(Math.log10(peak/4));
-      const high=Math.ceil(peak/4/step)*step*4;
-      const X=x=>left+(right-left)*x/max,Y=y=>bottom-(bottom-topY)*y/high;
-      graph={max,key,c,A,b,X,Y,pts};
+      const peak=Math.max(0,...pts.map(p=>p[1]));
+      const lowNet=Math.min(0,...pts.map(([minutes,gross])=>gross-expensesAt(minutes).total));
+      const raw=(peak-lowNet)/4||1;
+      const power=10**Math.floor(Math.log10(raw));
+      const step=([1,2,2.5,5,10].find(v=>v*power>=raw)||10)*power;
+      const high=Math.max(0,Math.ceil(peak/step)*step),low=Math.min(0,Math.floor(lowNet/step)*step);
+      const ceiling=high===low?low+step:high;
+      const X=x=>left+(right-left)*x/max,Y=y=>bottom-(bottom-topY)*(y-low)/(ceiling-low);
+      const baseGross=solveLP(shopModel({c,A,b:[baseMinutes,...b.slice(1)]})).z;
+      graph={max,key,c,A,b,X,Y,pts,baseMinutes,baseNet:roundMoney(baseGross-expensesAt(baseMinutes).total)};
       const grid=[];
-      for(let i=0;i<=4;i++){
-        const y=Y(i*high/4),v=i*high/4;
-        const label=v>=1e6?v.toExponential(1):num(v);
-        grid.push(`<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="#ece4da"/><text x="${left-8}" y="${y+5}" text-anchor="end">${label}</text>`);
+      for(let i=0;i<=Math.round((ceiling-low)/step);i++){
+        const v=roundMoney(low+i*step),y=Y(low+i*step);
+        const label=Math.abs(v)>=1e6?v.toExponential(1):num(v);
+        grid.push(`<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="${v===0?'#ab9d8e':'#ece4da'}"/><text x="${left-8}" y="${y+5}" text-anchor="end">${label}</text>`);
       }
       for(let i=0;i<=5;i++)grid.push(`<text x="${X(i*max/5)}" y="245" text-anchor="middle">${num(i*max/5)}</text>`);
-      grid.push('<text x="5" y="18">最高毛利（元）</text><text x="536" y="18" text-anchor="end">總工時（分鐘）</text>');
+      grid.push('<text x="5" y="18">毛利、淨利（元）</text><text x="536" y="18" text-anchor="end">總工時（分鐘）</text>');
       el('ticks').innerHTML=grid.join('');
       chart.setAttribute('aria-valuemax',max);
     }
     graph.b=b;
     const disabled=+el('resEmp').value<=0;
     chart.setAttribute('aria-disabled',String(disabled));
-    el('chartHelp').textContent=disabled?'排班人數為 0，請先到「排班與庫存」設定人數。':'左右拖曳紅點預覽最高毛利，放開後更新整杯排程。';
+    el('chartHelp').textContent=disabled?'排班人數為 0，請先到「排班與庫存」設定人數。':'左右拖曳紅點比較毛利與淨利，放開後更新整杯排程。';
     el('totalTime').textContent='總共 '+num(b[0])+' 分鐘';
     el('laborNote').textContent='共 '+num(b[0])+' 分鐘 · 整杯排程';
     displayPoint(b[0],z);
   }
   function displayPoint(min,z){
     const {max,X,Y,pts}=graph,x=X(min),y=Y(z);
-    const path='M'+[...pts,[min,z]].sort((a,b)=>a[0]-b[0]).map(d=>X(d[0])+','+Y(d[1])).join('L');
+    const points=[...pts,[min,z]].sort((a,b)=>a[0]-b[0]);
+    const path='M'+points.map(d=>X(d[0])+','+Y(d[1])).join('L');
+    const netPath='M'+points.map(([minutes,gross])=>X(minutes)+','+Y(gross-expensesAt(minutes).total)).join('L');
+    el('netCurve').setAttribute('d',netPath);
+    el('netDot').setAttribute('cx',x);el('netDot').setAttribute('cy',Y(z-expensesAt(min).total));
     el('curve').setAttribute('d',path);
-    el('area').setAttribute('d',path+'V'+bottom+'H'+left+'Z');
+    el('area').setAttribute('d',path+'V'+Y(0)+'H'+left+'Z');
     el('handle').setAttribute('transform',`translate(${x} ${y})`);
     el('guides').setAttribute('d',`M${left} ${y}H${x}V${bottom}`);
-    el('reading').textContent=num(min)+' 分鐘　·　$'+shortMoney(z);
+    el('reading').textContent=num(min)+' 分鐘　·　毛利 '+moneyText(z);
+    updateChartCosts(min,z);
     chart.setAttribute('aria-valuenow',min);
-    chart.setAttribute('aria-valuetext',num(min)+' 分鐘，最高毛利 '+shortMoney(z)+' 元');
+    chart.setAttribute('aria-valuetext',num(min)+' 分鐘，最高毛利 '+shortMoney(z)+' 元，理論淨利 '+shortMoney(z-expensesAt(min).total)+' 元');
     const n=+el('resEmp').value;
     el('hourInfo').textContent=n>0?`${n} 人排班，每人約 ${num(+(min/60/n).toFixed(3))} 小時。加減鍵每次調整 15 分鐘。`:'目前沒有排班。';
     el('less').disabled=!n||min<=0;
@@ -935,7 +1034,7 @@ loadExample('max');
     drag.min=x;
     const z=solveLP(shopModel({c,A,b:[x,...b.slice(1)]})).z;
     displayPoint(x,z);
-    el('kpiProfit').textContent='$ '+shortMoney(z);
+    // 拖曳中只有右側預覽，左側整杯排程要等放開才更新。
     el('hourInfo').textContent='正在試算 '+num(x)+' 分鐘，放開後會更新人均工時與排程。';
   }
   chart.addEventListener('pointerdown',e=>{
@@ -1020,8 +1119,8 @@ loadExample('max');
   function showMinimumModel(){
     const out=el('minFormula');
     if(!validStore()||el('fixedCost').value===''||+el('fixedCost').value<0){out.textContent='請確認固定成本與資源設定。';return;}
-    const p=shopModel(getParams()),which=el('breakEvenDrink').value;
-    p.rows.push(asRow(p.c,'≥',+el('fixedCost').value,'支付每日固定成本'));
+    const params=getParams(),p=shopModel(params),which=el('breakEvenDrink').value;
+    p.rows.push(asRow(p.c,'≥',expensesAt(params.b[0]).total,'支付人事與其他固定成本'));
     if(which!=='all'){
       const a=Array(5).fill(1);a[+which]=0;
       p.rows.push(asRow(a,'=',0,'其餘品項皆為 0'));
@@ -1036,7 +1135,9 @@ loadExample('max');
     el('breakEvenResult').style.display='none';
     el('notice').hidden=false;el('notice').textContent=msg;graph=null;
     el('sensitivityChart').style.visibility='hidden';
-    for(const id of ['reading','totalTime','hourInfo','laborNote'])el(id).textContent='—';
+    for(const id of ['reading','totalTime','hourInfo','laborNote','planLaborCost','planOtherCost','planNet','dailyLabor','dailyOther','dailyTotal','beLaborCost','beOtherCost','beTotalCost','chartLaborCost','chartTotalCost','chartNet','netComparison'])el(id).textContent='—';
+    el('fixedCost').value='';
+    for(const id of ['more','less','restore'])el(id).disabled=true;
     lastOptimalSol=null;
   }
   function solveModel(){
@@ -1046,9 +1147,13 @@ loadExample('max');
       if(sol.status!=='optimal'){clearStore('請檢查資源與製作時間。');return;}
       el('notice').hidden=true;
       el('sensitivityChart').style.visibility='visible';
+      const daily=syncExpenses(b[0]);
       const plan=integerPlan(p,sol);
       lastOptimalSol=plan.best;
       el('kpiProfit').textContent='$ '+num(sol.z);
+      const net=roundMoney(dot(lastOptimalSol,c)-daily);
+      el('planNetLabel').textContent=plan.capped?'可行方案淨利（整杯）':'預估淨利（整杯）';
+      showCostValue('planNet',net);
       updateResourceKPIs(lastOptimalSol,A,b);
       el('storeMath').innerHTML=mathHTML(p);
       el('storeReport').innerHTML=solutionHTML(p,sol,true);
@@ -1058,6 +1163,8 @@ loadExample('max');
       drawLineChart(c,A,b,sol.z);
       runSimulation();
       showMinimumModel();
+      // 每次完成排班試算即更新保本頁，不必再手動輸入每日支出。
+      calculateBreakEven();
     }catch(e){clearStore(e.message);}
   }
 
@@ -1099,7 +1206,7 @@ loadExample('max');
       verdictEl.style.background = '#f0fdf4'; verdictEl.style.border = '1px solid #bbf7d0'; verdictEl.style.color = '#166534';
       const simFull = usages.map((used, i) => i).filter(i => Math.abs(usages[i]-b[i]) <= Math.max(1e-7, b[i]*1e-8));
       const simNames = ['工時', '義式豆', '美式豆', '鮮乳', '糖漿'];
-      verdictEl.innerHTML = `✔ 【可行排程方案】：資源皆在門市限額內！<br>• 此組合預估總毛利：<b>$ ${num(totalSimProfit)} 元</b>。${simFull.length ? `<br>• ⚠ 已達上限：${simFull.map(i=>simNames[i]).join('、')}（${simFull.length} 項）` : ''}`;
+      verdictEl.innerHTML = `✔ 【可行排程方案】：資源皆在門市限額內！<br>• 此組合預估總毛利：<b>$ ${num(totalSimProfit)} 元</b>。<br>• 扣除每日總支出後淨利：<b>${moneyText(roundMoney(totalSimProfit-expensesAt(b[0]).total))}</b>。${simFull.length ? `<br>• ⚠ 已達上限：${simFull.map(i=>simNames[i]).join('、')}（${simFull.length} 項）` : ''}`;
     }
   }
 
@@ -1114,13 +1221,13 @@ loadExample('max');
   function calculateBreakEven() {
     const output = document.getElementById('breakEvenResult');
     output.style.display = 'block';
-    const fixed = Number(document.getElementById('fixedCost').value);
     const {c, A, b} = getParams();
+    const fixed = expensesAt(b[0]).total;
     const names = drinks;
     const selectedMode = document.getElementById('breakEvenDrink').value;
     const onlyDrink = selectedMode === 'all' ? null : Number(selectedMode);
-    if (!validStore() || el('fixedCost').value==='' || !Number.isFinite(fixed) || fixed>1e10 || (fixed>0&&fixed<0.01) || fixed < 0 || [...b, ...A.flat()].some(v => !Number.isFinite(v) || v < 0) || c.some(v => !Number.isFinite(v)) || ["priceEB","priceAB","priceMilk","priceSyrup",...Array.from({length:5},(_,i)=>"other"+(i+1))].some(id => Number(document.getElementById(id).value)<0) || ["milkPackMl","syrupPackMl"].some(id => !(Number(document.getElementById(id).value)>0))) {
-      output.textContent = '請確認成本、工時與庫存皆非負，固定成本為 0 或 0.01 到 100 億元。'; return;
+    if (!validStore() || el('fixedCost').value==='' || !Number.isFinite(fixed) || !Number.isSafeInteger(Math.round(fixed*100)) || fixed < 0 || [...b, ...A.flat()].some(v => !Number.isFinite(v) || v < 0) || c.some(v => !Number.isFinite(v)) || ["priceEB","priceAB","priceMilk","priceSyrup",...Array.from({length:5},(_,i)=>"other"+(i+1))].some(id => Number(document.getElementById(id).value)<0) || ["milkPackMl","syrupPackMl"].some(id => !(Number(document.getElementById(id).value)>0))) {
+      output.textContent = '請確認時薪、固定成本、工時與庫存皆為有效非負數值。'; return;
     }
     if (fixed === 0) {
       renderBreakEvenResult([0,0,0,0,0], fixed, c, false, onlyDrink);
@@ -1223,8 +1330,10 @@ loadExample('max');
       <div class="break-even-summary">
         營業額：<b>NT$ ${fmt(revenue)}</b><br>
         總貢獻毛利：<b>NT$ ${fmt(contribution)}</b><br>
-        每日固定成本：<b>NT$ ${fmt(fixed)}</b><br>
-        扣除固定成本後利潤：<b style="color:#0f766e;">NT$ ${fmt(contribution-fixed)}</b>
+        人事成本：<b>NT$ ${fmt(expensesAt(getParams().b[0]).labor)}</b><br>
+        其他固定成本：<b>NT$ ${fmt(expensesAt(getParams().b[0]).other)}</b><br>
+        每日總固定支出：<b>NT$ ${fmt(fixed)}</b><br>
+        預估淨利：<b style="color:#0f766e;">NT$ ${fmt(contribution-fixed)}</b>
       </div>
       <div class="break-even-note">${capped?'搜尋已達運算上限，此組合可損益兩平，但尚未證明杯數最少。':onlyDrink===null?'以整數杯數計算，已在目前五項資源限制內確認最少杯數。':'其他四種飲料均為 0 杯；已驗證此單品的最低整數杯數及五項資源限制。'}此模型假設飲品能按照建議數量售出，單杯成本為變動成本。</div>`;
   }
@@ -1247,8 +1356,13 @@ loadExample('max');
     });
     document.querySelectorAll('#shop input[type="number"]:not([id^="sim_"])').forEach(el => {
       el.addEventListener('input', () => {
+        if(['hourlyWage','otherFixed'].includes(el.id))return;
         updateDrinkCosts();
-        showMinimumModel();
+        if(validStore()){
+          const b=getParams().b;
+          syncExpenses(b[0]);
+          showMinimumModel();
+        }
         document.getElementById('breakEvenResult').style.display = 'none';
       });
     });
@@ -1256,12 +1370,15 @@ loadExample('max');
       ...Array.from({length:5},(_,i)=>'p'+(i+1)),
       ...Array.from({length:5},(_,i)=>'other'+(i+1)),
       ...Array.from({length:5},(_,i)=>'t'+(i+1)),
-      'priceEB','priceAB','priceMilk','priceSyrup','milkPackMl','syrupPackMl','resEmp','resHrs','resEB','resAB','resMilk','resSyrup'
+      'priceEB','priceAB','priceMilk','priceSyrup','milkPackMl','syrupPackMl','resEmp','resHrs','resEB','resAB','resMilk','resSyrup','hourlyWage','otherFixed'
     ];
     productionInputIds.forEach(id => {
       document.getElementById(id).addEventListener('change', solveModel);
     });
-    el('fixedCost').addEventListener('change',calculateBreakEven);
+
+    for(const id of ['hourlyWage','otherFixed'])el(id).addEventListener('input',()=>{
+      solveModel();
+    });
     updateDrinkCosts();
     solveModel();
     route();
