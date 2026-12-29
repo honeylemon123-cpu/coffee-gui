@@ -268,6 +268,25 @@ table,.money td,.money th,th{font-size:12px}
 .chartLegend span+span i{border-top:2px dashed #b67b35}
 #minimum .costStrip{margin-bottom:10px}
 @media(max-width:700px){.payFields{grid-template-columns:repeat(2,minmax(0,1fr))}.costStrip strong{font-size:14px}.costStrip>div{padding:7px 8px}.costStrip span{font-size:11px}#chartMetrics strong{font-size:14px}}
+#simChart{display:block;width:100%;touch-action:none;cursor:ew-resize;user-select:none;font-size:13px;color:#716257;overflow:visible}
+#simChart text{fill:currentColor}
+#simChart:active{cursor:grabbing}
+#test .pair{align-items:stretch}
+#test .sim-inputs{gap:8px}
+#test .sim-input-card label{white-space:nowrap;font-size:13px}
+#test .sim-input-card input{padding-inline:7px}
+#test .chartLegend span:last-child i{width:10px;height:10px;border:2px solid #764ab2;transform:rotate(45deg);background:#eee7fc}
+#test .scrub output{font-size:15px}
+#simVerdict{font-size:14px;overflow-wrap:anywhere}
+#test .simNote{font-size:13px;margin:10px 0 0}
+#test .simHint{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
+#simCompare{margin:0;font-size:14px;color:#56416d}
+#fitTime{flex:none}
+#test .bar{flex-wrap:wrap}
+#test .progress-label{gap:8px;overflow-wrap:anywhere}
+@media(min-width:901px) and (max-width:1090px){#test .sim-inputs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){#test .pair{grid-template-columns:1fr}}
+@media(max-width:580px){#simChart{font-size:16px}#test .chartLegend{gap:8px}#test .simHint{flex-wrap:wrap}#test .progress-bar-group{margin:9px 0}}
 </style>
 </head>
 <body>
@@ -395,7 +414,7 @@ table,.money td,.money th,th{font-size:12px}
             <option value="0">只賣義式濃縮（x₁）</option>
             <option value="1">只賣經典拿鐵（x₂）</option>
             <option value="2">只賣無糖美式（x₃）</option>
-            <option value="3" selected>只賣加糖美式（x₄）</option>
+            <option value="3" selected>只賣加糖美式（x₄，預設）</option>
             <option value="4">只賣西西里咖啡（x₅）</option>
           </select>
           <small>選單品時，其他飲品都算 0 杯。自由搭配時，可以只賣一種，也可以混合銷售。</small>
@@ -407,7 +426,7 @@ table,.money td,.money th,th{font-size:12px}
   </section>
   <section id="test" class="page" hidden>
     <div class="title"><h1>試試自己的杯數</h1><a class="textLink" href="#coffeeAnalysis">資源分析 →</a></div>
-    <article><div class="bar"><h2>各種飲品想賣幾杯？</h2><button class="lite" onclick="loadOptimalIntoSim()">帶入最佳解</button></div>
+    <div class="pair"><article><div class="bar"><h2>各種飲品想賣幾杯？</h2><button class="lite" id="loadTrial" onclick="loadOptimalIntoSim()">帶入最佳解</button></div>
       <div class="sim-inputs">
           <div class="sim-input-card"><label for="sim_x1">義式(杯)</label><input type="number" id="sim_x1" value="0" min="0" oninput="runSimulation()"></div>
           <div class="sim-input-card"><label for="sim_x2">拿鐵(杯)</label><input type="number" id="sim_x2" value="0" min="0" oninput="runSimulation()"></div>
@@ -429,8 +448,32 @@ table,.money td,.money th,th{font-size:12px}
             <div class="progress-track"><div class="progress-fill" id="bar_sim_syrup" style="width:0%; background:#16a34a;"></div></div></div>
         </div>
         <div id="simVerdict" style="margin-top:12px;padding:12px;border-radius:12px" aria-live="polite"></div>
-      <p>橘色表示用掉至少 95%，紅色表示超過上限。這裡的試算不會改動排程總覽。</p>
+      <p class="simNote">橘色表示用掉至少 95%，紅色表示超過上限。試算不會改動排程總覽。</p>
     </article>
+    <article>
+      <div class="bar"><h2>工時和毛利怎麼變？</h2><button class="lite" id="simReset">還原工時</button></div>
+      <p id="simHelp">拖曳紅點調整可用工時，紫色菱形標出這組飲料需要的時間和毛利。</p>
+      <svg id="simChart" viewBox="0 0 560 264" role="slider" tabindex="0" aria-label="試算可用工時（分鐘）" aria-describedby="simHelp" aria-valuemin="0">
+        <defs><linearGradient id="simShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#63c6af" stop-opacity=".36"/><stop offset="1" stop-color="#abe4d4" stop-opacity=".09"/></linearGradient></defs>
+        <g id="simTicks"></g>
+        <path id="simArea" fill="url(#simShade)"/>
+        <path id="simGross" fill="none" stroke="#187b6a" stroke-linejoin="round" stroke-width="3.5"/>
+        <path id="simNet" fill="none" stroke="#b67b35" stroke-width="2.8" stroke-dasharray="7 4"/>
+        <path id="simGuide" fill="none" stroke="#df535a" stroke-dasharray="4 4"/>
+        <circle id="simNetDot" r="5" fill="#b67b35" stroke="white" stroke-width="2"/>
+        <g id="simHandle"><circle r="19" fill="#fb6c70" opacity=".23"/><circle r="8.5" fill="#ed414a" stroke="white" stroke-width="3"/></g>
+        <path id="simMark" d="M0 -13L13 0L0 13L-13 0Z" fill="#ac8fe9" fill-opacity=".15" stroke="#7041b0" stroke-width="2.5" pointer-events="none"/>
+      </svg>
+      <div class="chartLegend"><span><i></i>最高毛利</span><span><i></i>最高淨利</span><span><i></i>自訂毛利</span></div>
+      <div class="scrub"><button id="simLess" aria-label="試算減少 15 分鐘">−</button><output id="simReading" aria-live="polite"></output><button id="simMore" aria-label="試算增加 15 分鐘">＋</button></div>
+      <div class="costStrip">
+        <div><span>理論最高毛利</span><strong id="simBest">—</strong></div>
+        <div><span>總固定支出</span><strong id="simExpense">—</strong></div>
+        <div><span>理論最高淨利</span><strong id="simBestNet">—</strong></div>
+      </div>
+      <div class="simHint"><p id="simCompare"></p><button class="lite" id="fitTime">套用所需工時</button></div>
+      <p class="simNote">兩條線都允許小數杯。「帶入最佳解」會依試算工時重算整杯組合。</p>
+    </article></div>
   </section>
   <section id="coffeeAnalysis" class="page" hidden>
     <div class="title"><h1>哪些資源限制了毛利？</h1><button class="lite" onclick="if(validStore()){loadExample('coffee');go('lp')}">帶入通用 LP 計算器 →</button></div>
@@ -481,7 +524,7 @@ table,.money td,.money th,th{font-size:12px}
   <li><b>飲品設定</b>　填售價、其他單杯成本和製作時間。按品項的「成本明細」可看原料費。</li>
   <li><b>排程總覽</b>　拖動紅點可調整總工時，排班人數保持不變。也可以按左右方向鍵微調 1 分鐘，或按加減鍵改 15 分鐘。拖動時會同步預覽人事成本、毛利與理論淨利。放開後，整杯排程與保本所需總支出會重算。</li>
   <li><b>損益兩平</b>　每日固定支出由排班設定自動計算，選一款或自由搭配。預設加糖美式每杯毛利 43.97 元，59 杯還差 5.77 元，60 杯就能支付 2,600 元固定成本。自由搭配時，51 杯西西里也是一組保本方案。</li>
-  <li><b>自訂試算</b>　帶入最佳解，多加 10 杯拿鐵看看哪項資源超量。「資源分析」會列出限制式、鬆弛量與影子價格。</li>
+  <li><b>自訂試算</b>　輸入 190 杯拿鐵，紫色菱形會移到 760 分鐘。拖曳紅點或按「套用所需工時」試算增加工時後的淨利，不會改變總覽。「資源分析」會列出限制式、鬆弛量與影子價格。</li>
  </ol></div>
  <div id="lpHelp" hidden>
  <h2>怎麼填線性規劃題目？</h2>
@@ -1135,6 +1178,7 @@ loadExample('max');
     el('breakEvenResult').style.display='none';
     el('notice').hidden=false;el('notice').textContent=msg;graph=null;
     el('sensitivityChart').style.visibility='hidden';
+    clearTrial(msg);
     for(const id of ['reading','totalTime','hourInfo','laborNote','planLaborCost','planOtherCost','planNet','dailyLabor','dailyOther','dailyTotal','beLaborCost','beOtherCost','beTotalCost','chartLaborCost','chartTotalCost','chartNet','netComparison'])el(id).textContent='—';
     el('fixedCost').value='';
     for(const id of ['more','less','restore'])el(id).disabled=true;
@@ -1161,6 +1205,7 @@ loadExample('max');
       el('planIntegerNote').textContent=`整杯毛利為 ${num(dot(lastOptimalSol,c))} 元。${plan.capped?'已達搜尋上限，目前為可行方案，尚未證明最佳。':'已確認整數最佳解。'}上方最高毛利允許小數杯。`;
       el('planHeading').textContent=plan.capped?'可行生產排程（整杯）':'今日建議排程';
       drawLineChart(c,A,b,sol.z);
+      trialMinutes=b[0];
       runSimulation();
       showMinimumModel();
       // 每次完成排班試算即更新保本頁，不必再手動輸入每日支出。
@@ -1168,53 +1213,128 @@ loadExample('max');
     }catch(e){clearStore(e.message);}
   }
 
-  function runSimulation() {
-    if(!validStore())return;
-    if(Array.from(document.querySelectorAll('.sim-inputs input')).some(e=>!e.value||+e.value<0||!Number.isSafeInteger(+e.value))){
-      el('simVerdict').textContent='請填入非負整數杯數。';return;
+  // 共用總覽的線性模型與圖表刻度，試算工時只用在本頁。
+  const simChart=el('simChart'),simBarIds=['labor','eb','ab','milk','syrup'];
+  let trialMinutes=0,trialDrag=null,requiredMinutes=0,trialRoot=null,trialPlan=null;
+  function clearTrial(msg){
+    trialRoot=null;trialPlan=null;
+    for(const id of ['simReading','simBest','simExpense','simBestNet','simCompare'])el(id).textContent='—';
+    for(const id of ['simReset','simLess','simMore','fitTime','loadTrial'])el(id).disabled=true;
+    simChart.style.visibility='hidden';
+    for(const id of simBarIds){
+      el('label_sim_'+id).textContent='—';
+      el('bar_sim_'+id).style.width='0%';
     }
-    const {c, A, b} = getParams();
-    const simSol = [
-      Math.max(0, parseFloat(document.getElementById('sim_x1').value) || 0),
-      Math.max(0, parseFloat(document.getElementById('sim_x2').value) || 0),
-      Math.max(0, parseFloat(document.getElementById('sim_x3').value) || 0),
-      Math.max(0, parseFloat(document.getElementById('sim_x4').value) || 0),
-      Math.max(0, parseFloat(document.getElementById('sim_x5').value) || 0)
-    ];
-    const totalSimProfit = simSol.reduce((sum, count, i) => sum + count * c[i], 0);
-    const usages = A.map(row => row.reduce((sum, val, i) => sum + val * simSol[i], 0));
-    
-    const units = ['分', 'g', 'g', 'ml', 'ml'];
-    const barIds = ['labor', 'eb', 'ab', 'milk', 'syrup'];
-    let hasViolation = false; let overMessages = [];
-
-    usages.forEach((used, i) => {
-      const limit = b[i]; const pct = limit > 0 ? (used / limit) * 100 : 0;
-      const isOver = used > limit+1e-8;
-      if (isOver) { hasViolation = true; overMessages.push(`${resources[i]} 超額耗用 ${num(used-limit)} ${units[i]}`); }
-      document.getElementById(`label_sim_${barIds[i]}`).innerText = `${num(used)} / ${limit} ${units[i]} (${pct.toFixed(1)}%)`;
-      const fillEl = document.getElementById(`bar_sim_${barIds[i]}`);
-      fillEl.style.width = `${isOver?100:Math.min(100, pct)}%`;
-      fillEl.style.backgroundColor = isOver ? '#dc2626' : (pct >= 95 ? '#f59e0b' : '#16a34a');
-    });
-
-    const verdictEl = document.getElementById('simVerdict');
-    if (hasViolation) {
-      verdictEl.style.background = '#fef2f2'; verdictEl.style.border = '1px solid #fecaca'; verdictEl.style.color = '#991b1b';
-      verdictEl.innerHTML = `❌ 【不可行排程方案】：已有資源耗盡爆表！<br>• 異常：${overMessages.join('、')}。`;
-    } else {
-      verdictEl.style.background = '#f0fdf4'; verdictEl.style.border = '1px solid #bbf7d0'; verdictEl.style.color = '#166534';
-      const simFull = usages.map((used, i) => i).filter(i => Math.abs(usages[i]-b[i]) <= Math.max(1e-7, b[i]*1e-8));
-      const simNames = ['工時', '義式豆', '美式豆', '鮮乳', '糖漿'];
-      verdictEl.innerHTML = `✔ 【可行排程方案】：資源皆在門市限額內！<br>• 此組合預估總毛利：<b>$ ${num(totalSimProfit)} 元</b>。<br>• 扣除每日總支出後淨利：<b>${moneyText(roundMoney(totalSimProfit-expensesAt(b[0]).total))}</b>。${simFull.length ? `<br>• ⚠ 已達上限：${simFull.map(i=>simNames[i]).join('、')}（${simFull.length} 項）` : ''}`;
-    }
+    el('simVerdict').className='problem';el('simVerdict').textContent=msg;
   }
-
-  function loadOptimalIntoSim() {
-    if(!lastOptimalSol)return;
-    ['sim_x1', 'sim_x2', 'sim_x3', 'sim_x4', 'sim_x5'].forEach((id, i) => document.getElementById(id).value = lastOptimalSol[i]);
+  function trialModel(minutes){
+    return shopModel({c:graph.c,A:graph.A,b:[minutes,...graph.b.slice(1)]});
+  }
+  function runSimulation(){
+    if(!graph||!validStore()){clearTrial('請先修正飲品或排班設定。');return;}
+    const {X,Y,max,c,A,b,pts}=graph;
+    const n=trialMinutes,disabled=+el('resEmp').value<=0;
+    const trialKey=graph.key+'@'+n;
+    if(trialRoot?.key!==trialKey){
+      const model=trialModel(n),sol=solveLP(model);
+      trialRoot={key:trialKey,model,sol};trialPlan=null;
+      const z=sol.z,{total}=expensesAt(n);
+      const points=[...pts,[n,z]].sort((a,b)=>a[0]-b[0]);
+      const path='M'+points.map(([m,g])=>X(m)+','+Y(g)).join('L');
+      el('simTicks').innerHTML=el('ticks').innerHTML;
+      el('simGross').setAttribute('d',path);
+      el('simArea').setAttribute('d',path+'V'+Y(0)+'H'+left+'Z');
+      el('simNet').setAttribute('d','M'+points.map(([m,g])=>X(m)+','+Y(g-expensesAt(m).total)).join('L'));
+      el('simGuide').setAttribute('d','M'+left+' '+Y(z)+'H'+X(n)+'V'+bottom);
+      el('simHandle').setAttribute('transform','translate('+X(n)+' '+Y(z)+')');
+      el('simNetDot').setAttribute('cx',X(n));el('simNetDot').setAttribute('cy',Y(z-total));
+      simChart.setAttribute('aria-valuemax',max);simChart.setAttribute('aria-valuenow',n);
+      simChart.setAttribute('aria-valuetext',num(n)+' 分鐘，理論最高毛利 '+shortMoney(z)+' 元');
+      showCostValue('simBest',z);showCostValue('simExpense',total);showCostValue('simBestNet',roundMoney(z-total));
+    }
+    simChart.style.visibility='visible';simChart.setAttribute('aria-disabled',String(disabled));
+    el('simHelp').textContent=disabled?'目前排班人數為 0，請先到「排班與庫存」設定人數。':'拖曳紅點調整可用工時，紫色菱形標出這組飲料需要的時間和毛利。';
+    el('simReset').disabled=n===b[0];el('simLess').disabled=disabled||n<=0;el('simMore').disabled=disabled||n>=max;
+    el('loadTrial').disabled=false;
+    el('simReading').textContent='可用工時 '+num(n)+' 分鐘';
+    const inputs=Array.from(document.querySelectorAll('.sim-inputs input'));
+    const mark=el('simMark'),verdict=el('simVerdict');
+    if(inputs.some(e=>e.value===''||+e.value<0||!Number.isSafeInteger(+e.value))){
+      mark.style.display='none';el('fitTime').disabled=true;
+      verdict.className='problem';verdict.textContent='每種飲料請填入 0 或正整數杯數。';
+      el('simCompare').textContent='填完杯數就能比較毛利。';
+      for(const id of simBarIds){el('label_sim_'+id).textContent='—';el('bar_sim_'+id).style.width='0%';}
+      return;
+    }
+    const cups=inputs.map(e=>+e.value),gross=dot(cups,c),usage=A.map(row=>dot(cups,row));
+    requiredMinutes=+usage[0].toFixed(8);
+    el('fitTime').disabled=disabled||requiredMinutes===n||requiredMinutes>max||!cups.some(Boolean);
+    const limits=[n,...b.slice(1)],units=['分','g','g','ml','ml'],names=['工時','義式豆','美式豆','鮮乳','糖漿'];
+    const over=[],full=[];
+    usage.forEach((used,i)=>{
+      const limit=limits[i],pct=limit>0?used/limit*100:0,excess=used>limit+1e-8;
+      const ratio=limit>0?pct.toFixed(1)+'%':excess?'超量':'無庫存';
+      el('label_sim_'+simBarIds[i]).textContent=num(used)+' / '+num(limit)+' '+units[i]+' ('+(i===0&&limit===0&&!excess?'未排班':ratio)+')';
+      const bar=el('bar_sim_'+simBarIds[i]);
+      bar.style.width=(excess?100:Math.min(100,pct))+'%';
+      bar.style.backgroundColor=excess?'#dc2626':pct>=95?'#f59e0b':'#16a34a';
+      if(excess)over.push(names[i]+'不足 '+num(used-limit)+' '+units[i]);
+      else if(limit>0&&Math.abs(used-limit)<1e-8)full.push(names[i]);
+    });
+    const inRange=requiredMinutes<=max&&Y(gross)>=topY-1e-6&&Y(gross)<=bottom+1e-6;
+    mark.style.display=inRange?'':'none';
+    if(inRange)mark.setAttribute('transform','translate('+X(requiredMinutes)+' '+Y(gross)+')');
+    const net=roundMoney(gross-expensesAt(n).total);
+    const actual=over.length?'若能全數售出，毛利 '+moneyText(gross):'毛利 '+moneyText(gross)+'　淨利 '+moneyText(net);
+    verdict.className=over.length?'problem':'answer';
+    verdict.innerHTML='<b>'+(over.length?'無法完成這組杯數':'這組杯數可行')+'</b>　'+num(cups.reduce((a,b)=>a+b,0))+' 杯，需 '+num(requiredMinutes)+' 分鐘<br>'+actual+
+      (over.length?'<br>'+over.join('、'):full.length?'<br>已用滿 '+full.join('、'):'');
+    const gap=roundMoney(trialRoot.sol.z-gross);
+    el('simCompare').textContent=!inRange?'這組杯數超出圖表範圍，請查看資源用量。':
+      over.length?'目前資源不足，請調整杯數、工時或庫存。':
+      !cups.some(Boolean)?'輸入杯數或按「帶入最佳解」開始比較。':
+      gap<=0?'這組杯數已達理論最高毛利。':'相同可用工時下，比理論最高毛利少 '+moneyText(gap)+'。';
+  }
+  function adjustTrial(minutes){
+    if(!graph||!validStore()||+el('resEmp').value<=0)return;
+    trialMinutes=+Math.max(0,Math.min(graph.max,minutes)).toFixed(8);
     runSimulation();
   }
+  function loadOptimalIntoSim(){
+    if(!trialRoot)return;
+    trialPlan??=integerPlan(trialRoot.model,trialRoot.sol);
+    trialPlan.best.forEach((q,i)=>el('sim_x'+(i+1)).value=q);
+    runSimulation();
+    if(trialPlan.capped)el('simCompare').textContent='達到搜尋上限，這組杯數可行，尚未證明最佳。';
+  }
+  el('simReset').onclick=()=>graph&&adjustTrial(graph.b[0]);
+  el('fitTime').onclick=()=>adjustTrial(requiredMinutes);
+  el('simLess').onclick=()=>adjustTrial(trialMinutes-15);
+  el('simMore').onclick=()=>adjustTrial(trialMinutes+15);
+  function moveTrial(e){
+    if(!graph||e.pointerId!==trialDrag?.id)return;
+    const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(simChart.getScreenCTM().inverse());
+    const next=Math.round((point.x-left)*graph.max/(right-left));
+    if(next!==trialMinutes)adjustTrial(next);
+  }
+  simChart.addEventListener('pointerdown',e=>{
+    if(!graph||trialDrag||e.button!==0||+el('resEmp').value<=0)return;
+    trialDrag={id:e.pointerId,original:trialMinutes};simChart.focus({preventScroll:true});
+    simChart.setPointerCapture(e.pointerId);
+    if(!el('simHandle').contains(e.target))moveTrial(e);
+  });
+  simChart.addEventListener('pointermove',moveTrial);
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])simChart.addEventListener(type,e=>{
+    if(e.pointerId!==trialDrag?.id)return;
+    if(type!=='pointerup')adjustTrial(trialDrag.original);
+    trialDrag=null;
+  });
+  simChart.addEventListener('keydown',e=>{
+    if(!graph||trialDrag)return;
+    const d=e.shiftKey?15:1;
+    const keys={ArrowLeft:trialMinutes-d,ArrowDown:trialMinutes-d,ArrowRight:trialMinutes+d,ArrowUp:trialMinutes+d,Home:0,End:graph.max};
+    if(Object.hasOwn(keys,e.key)){e.preventDefault();adjustTrial(keys[e.key]);}
+  });
 
   // 整數杯數損益兩平：在五項資源限制下尋找最少總杯數。
   // 採用分枝界限搜尋；若計算量過大，明確告知未能證明最優。
