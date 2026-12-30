@@ -287,6 +287,22 @@ table,.money td,.money th,th{font-size:12px}
 @media(min-width:901px) and (max-width:1090px){#test .sim-inputs{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){#test .pair{grid-template-columns:1fr}}
 @media(max-width:580px){#simChart{font-size:16px}#test .chartLegend{gap:8px}#test .simHint{flex-wrap:wrap}#test .progress-bar-group{margin:9px 0}}
+.plotSwitch,.axisChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.plotSwitch{border-radius:14px;padding:4px;background:#f4eee4}
+.plotSwitch button{padding:7px 2px;border-radius:11px;font-weight:600}
+.plotSwitch button[aria-pressed=true]{background:var(--green);color:white}
+.axisChoices{margin-top:12px;color:var(--muted)}
+.axisChoices label{min-width:0}
+.axisChoices select{margin-top:4px;text-overflow:ellipsis;font-size:14px}
+#sliceBody>p,#barPanel{max-height:380px;overflow:auto;overflow-wrap:anywhere}
+#sliceBody>p{max-height:68px;font-size:13px}
+#sliceBody h3{margin:6px 0 0}
+#sliceBody svg{max-width:460px}
+.qtyName{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;overflow-wrap:anywhere}
+.qtyName b{color:var(--green)}
+.qtyBar{height:12px;position:relative;border-radius:8px;background:#f4eee4}
+.qtyBar i,.qtyBar span{position:absolute;height:100%;border-radius:8px}
+.qtyBar span{width:1px;background:#8c7868}
 </style>
 </head>
 <body>
@@ -532,7 +548,7 @@ table,.money td,.money th,th{font-size:12px}
   <li>選最大值或最小值，再填要決定的數量有幾種（1 到 20 種）。每一種都是一個「決策變數」。</li>
   <li>每單位的金額就是目標函數的係數，也可以填工時等其他分數。允許負值時，勾選「可為負數」。</li>
   <li>每一列是一項條件，輸入每種品項的用量或貢獻，選「最多、至少、剛好」再填總量。沒用到的欄位填 0。品項多時可左右滑動。</li>
-  <li>按「算出最佳方案」。兩個變數時還會畫出可行區域，圖上的紅點是最佳解。回去改題目時，原本的資料會保留。</li>
+  <li>按「算出最佳方案」。紅點標示最佳解。三個以上變數可切換兩個座標軸，其餘固定為最佳值，也能按「全部最佳數量」比較。回去改題目時，原本的資料會保留。</li>
   <li>試著把「生產計畫」的工時上限從 20 改成 21，最大利潤會從 250 增至 259。</li>
  </ol></div>
  <p>切換分頁會保留輸入。套用例題會替換目前的 LP 題目，重新整理會回到預設值。</p>
@@ -668,7 +684,7 @@ function integerPlan(model,root) {
 function plot(p,s){
   const bounds=p.c.map((_,j)=>{
     const hits=p.rows.filter(r=>r.a[j]).map(r=>Math.abs(r.b/r.a[j])).filter(v=>v>0);
-    const extent=Math.max(Math.abs(s.x[j])*1.35,Math.min(...hits,Math.abs(s.x[j])*4||Infinity)*1.15);
+    const extent=Math.max(Math.abs(s.x[j])*1.35,Math.min(...hits,Math.abs(s.x[j])*8||Infinity)*1.15);
     const h=isFinite(extent)&&extent>0?extent:10;
     const base=10**Math.floor(Math.log10(h));
     const end=Math.ceil(h/base*2)*base/2;
@@ -709,6 +725,8 @@ function plot(p,s){
     if(op!=='≥')clip(a,d,1);
     if(op!=='≤')clip(a,d,-1);
     const color=['#2563eb','#9333ea','#a16207','#0e7490','#be185d'][i%5];
+    const corners=box.map(v=>dot(a,v));
+    if(d<Math.min(...corners)||d>Math.max(...corners))return;
     lines+=line(a,d,color,escapeText(row.name));
     legend+=`<span style="color:${color}">━ ${escapeText(row.name)}</span>　`;
   });
@@ -720,11 +738,11 @@ function plot(p,s){
    <svg viewBox="0 0 500 362" role="img" aria-label="兩變數可行區域，最佳解 ${s.x.map(num).join(', ')}" fill="#475569" font-size="12">
    ${grid}<polygon points="${vertices(poly)}" fill="#99f6e4" fill-opacity=".68" stroke="#0d9488" stroke-width="4"/>
    <path d="M${X(0)} 34V310 M60 ${Y(0)}H440" stroke="#475569"/>
-   <text x="450" y="310">x₁</text><text x="53" y="22">x₂</text>
+   <text x="450" y="310">${variable(p.axes?.[0]??0)}</text><text x="53" y="22">${variable(p.axes?.[1]??1)}</text>
    ${lines}${line(p.c,s.z,'#ea580c','等目標值線','7 5')}
    <circle cx="${X(s.x[0])}" cy="${Y(s.x[1])}" r="7" fill="#dc2626" stroke="white" stroke-width="2"/>
    <text x="250" y="355" text-anchor="middle" fill="#b91c1c">最佳解 (${s.x.map(num).join(', ')})</text></svg>
-   <div style="font-size:13px;overflow-wrap:anywhere">${legend}<br><span class="shadow">■ 可行區域</span>　<span style="color:#c2410c">┄ 等目標值線</span>　<span style="color:#b91c1c">● 最佳解</span></div>
+   <div style="font-size:13px;overflow-wrap:anywhere">${legend}<br><span class="shadow">■ 可行區域</span>　${p.c.some(Boolean)?'<span style="color:#c2410c">┄ 等目標值線</span>':'此截面目標值固定'}　<span style="color:#b91c1c">● 最佳解</span></div>
    <p>僅顯示視窗內的範圍。等式可能使可行區縮成線段或點。若有多個最佳解，標出其中一個。</p></div>`;
 }
 const el=id=>document.getElementById(id);
@@ -885,14 +903,66 @@ function refreshModel(dirty=true){
     }else el('sentence').textContent='按「新增條件」填入可用的資源或最低需求。';
   }catch(e){el('preview').textContent=e.message;el('sentence').textContent='先填完欄位，沒有用到的係數請填 0。';}
 }
+function quantityBars(p,s){
+  const lo=Math.min(0,...s.x),span=Math.max(0,...s.x)-lo||1;
+  const pos=v=>100*(v-lo)/span;
+  return '<h3>各變數的最佳數量</h3>'+s.x.map((v,i)=>
+    `<div class="qtyName"><span>${variable(i)}　${escapeText(p.names[i])}</span><b>${num(v)}</b></div>
+    <div class="qtyBar"><i style="left:${Math.min(pos(v),pos(0))}%;width:${Math.abs(v)/span*100}%;background:${v<0?'#b45745':'#208674'}"></i><span style="left:${pos(0)}%"></span></div>`).join('');
+}
+function sliceView(p,s,i,j){
+  const axes=[i,j],fixed=s.x.map((v,k)=>axes.includes(k)?0:v);
+  const rows=p.rows.map(row=>{
+    const b=row.b-dot(row.a,fixed),a=axes.map(k=>row.a[k]);
+    const atOpt=dot(a,axes.map(k=>s.x[k]));
+    const tol=1e-12*Math.max(Math.abs(row.b),Math.abs(atOpt),...row.a.map((v,k)=>Math.abs(v*fixed[k])));
+    return {...row,a,b:Math.abs(b-atOpt)<=tol?atOpt:b};
+  }).filter(row=>row.a.some(v=>v!==0));
+  const pair={c:axes.map(k=>p.c[k]),free:axes.map(k=>p.free[k]),rows,axes};
+  const x=axes.map(k=>s.x[k]);
+  const note=s.x.map((v,k)=>axes.includes(k)?'':variable(k)+' = '+num(v)).filter(Boolean).join('、');
+  return '<p>其餘變數固定在最佳值。'+note+'</p>'+plot(pair,{x,z:dot(pair.c,x)});
+}
+function resultChart(p,s){
+  if(s.status!=='optimal')return '';
+  if(p.c.length===2)return plot(p,s);
+  if(p.c.length===1)return quantityBars(p,s);
+  const ids=p.c.map((_,k)=>k).sort((a,b)=>Number(s.x[b]!==0)-Number(s.x[a]!==0));
+  const [i,j]=ids;
+  const picker=(id,label,chosen)=>'<label>'+label+'<select id="'+id+'">'+p.names.map((name,k)=>
+    `<option value="${k}" ${k===chosen?'selected':''}>${variable(k)}　${escapeText(name)}</option>`).join('')+'</select></label>';
+  return `<div class="plotSwitch"><button id="sliceTab" aria-pressed="true">兩變數截面</button><button id="barTab" aria-pressed="false">全部最佳數量</button></div>
+    <div id="slicePanel"><div class="axisChoices">${picker('axisH','橫軸',i)}${picker('axisV','縱軸',j)}</div>
+    <div id="sliceBody">${sliceView(p,s,i,j)}</div></div>
+    <div id="barPanel" hidden>${quantityBars(p,s)}</div>`;
+}
+function bindResultChart(p,s){
+  let i=+el('axisH').value,j=+el('axisV').value;
+  function refresh(horizontal){
+    const a=+el('axisH').value,b=+el('axisV').value;
+    if(a===b){if(horizontal)el('axisV').value=i;else el('axisH').value=j;}
+    i=+el('axisH').value;j=+el('axisV').value;
+    el('sliceBody').innerHTML=sliceView(p,s,i,j);
+  }
+  el('axisH').onchange=()=>refresh(true);
+  el('axisV').onchange=()=>refresh(false);
+  function switchChart(bars){
+    el('slicePanel').hidden=bars;el('barPanel').hidden=!bars;
+    el('sliceTab').setAttribute('aria-pressed',String(!bars));
+    el('barTab').setAttribute('aria-pressed',String(bars));
+  }
+  el('sliceTab').onclick=()=>switchChart(false);el('barTab').onclick=()=>switchChart(true);
+}
+
 function solveCustom(focus=true){
   if(focus){go('results');return;}
   const out=el('solution');
   try{
     const p=readMatrix(),s=solveLP(p);
-    const fig=p.c.length===2&&s.status==='optimal'?plot(p,s):'';
+    const fig=resultChart(p,s);
     const html=solutionHTML(p,s);
     out.innerHTML=fig?'<div class="pair report"><article>'+html+'</article><article>'+fig+'</article></div>':'<article>'+html+'</article>';
+    if(fig&&p.c.length>2)bindResultChart(p,s);
   }catch(e){out.innerHTML='<div class="problem">'+escapeText(e.message)+'</div>';}
 }
 
