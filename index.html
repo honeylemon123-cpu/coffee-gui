@@ -101,7 +101,10 @@ output{color:#884033;font-size:16px;font-weight:700}
 #hourInfo{text-align:center;font-size:13px;margin-bottom:0}
 #prices{min-width:770px}
 #prices input{max-width:115px}
-#prices td:first-child{width:32%}
+#prices td:first-child{width:24%}
+#prices th:nth-last-child(-n+2),#prices td:nth-last-child(-n+2){white-space:nowrap;text-align:right}
+#prices b{font-variant-numeric:tabular-nums}
+#prices .rate{background:#e5f5ed;padding:5px 8px;border-radius:8px;display:inline-block}
 #prices details{font-size:13px;color:var(--muted)}
 #prices summary{font-size:12px;font-weight:500}
 #prices b{color:var(--green)}
@@ -205,7 +208,8 @@ table,.money td,.money th,th{font-size:12px}
 #prices tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--edge);padding:10px 0}
 #prices tr td:first-child{grid-column:1/-1;width:100%;font-size:15px}
 #prices td{padding:0;border:none}
-#prices td:first-child,#prices td:last-child{grid-column:1/-1}
+#prices td:nth-last-child(-n+2){text-align:left}
+#prices td:nth-last-child(-n+2) b{display:block;width:fit-content;padding:4px 6px;font-size:15px}
 #prices thead{display:none}
 #prices td:before{content:attr(data-label);font-size:12px;color:var(--muted)}
 #prices input{max-width:100%}
@@ -390,8 +394,8 @@ table,.money td,.money th,th{font-size:12px}
   <section id="drinks" class="page" hidden>
     <div class="title"><h1>每杯能賺多少？</h1><a class="textLink" href="#inventory">調整原料進價 →</a></div>
     <article>
-      <p>填入每杯售價、杯材等其他成本和製作時間。豆、奶、糖漿由系統依用量計算，請勿重複填入。</p>
-      <div class="scroll"><table id="prices"><thead><tr><th>品項與配方</th><th>售價（元）</th><th>其他成本（元）</th><th>製作時間（分）</th><th>單杯總成本</th><th>毛利</th></tr></thead><tbody><tr><td><strong>義式濃縮</strong><details><summary>成本明細</summary><div id="costDetail1"></div></details></td><td data-label="售價（元）"><input type="number" id="p1" value="50" aria-label="義式濃縮 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other1" value="6" min="0" step="0.01" aria-label="義式濃縮 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t1" value="3" aria-label="義式濃縮 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c1" value="24" readonly aria-label="義式濃縮 總成本（元）"></td><td data-label="　"><b id="margin1"></b></td></tr><tr><td><strong>經典拿鐵</strong><details><summary>成本明細</summary><div id="costDetail2"></div></details></td><td data-label="售價（元）"><input type="number" id="p2" value="85" aria-label="經典拿鐵 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other2" value="3" min="0" step="0.01" aria-label="經典拿鐵 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t2" value="4" aria-label="經典拿鐵 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c2" value="33" readonly aria-label="經典拿鐵 總成本（元）"></td><td data-label="　"><b id="margin2"></b></td></tr><tr><td><strong>無糖美式</strong><details><summary>成本明細</summary><div id="costDetail3"></div></details></td><td data-label="售價（元）"><input type="number" id="p3" value="60" aria-label="無糖美式 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other3" value="0" min="0" step="0.01" aria-label="無糖美式 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t3" value="5" aria-label="無糖美式 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c3" value="18" readonly aria-label="無糖美式 總成本（元）"></td><td data-label="　"><b id="margin3"></b></td></tr><tr><td><strong>加糖美式</strong><details><summary>成本明細</summary><div id="costDetail4"></div></details></td><td data-label="售價（元）"><input type="number" id="p4" value="65" aria-label="加糖美式 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other4" value="1.5" min="0" step="0.01" aria-label="加糖美式 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t4" value="5.5" step="0.1" aria-label="加糖美式 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c4" value="21" readonly aria-label="加糖美式 總成本（元）"></td><td data-label="　"><b id="margin4"></b></td></tr><tr><td><strong>西西里咖啡</strong><details><summary>成本明細</summary><div id="costDetail5"></div></details></td><td data-label="售價（元）"><input type="number" id="p5" value="90" aria-label="西西里咖啡 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other5" value="17" min="0" step="0.01" aria-label="西西里咖啡 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t5" value="6" aria-label="西西里咖啡 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c5" value="38" readonly aria-label="西西里咖啡 總成本（元）"></td><td data-label="　"><b id="margin5"></b></td></tr></tbody></table></div>
+      <p>填入每杯售價、杯材等其他成本和製作時間。豆、奶、糖漿由系統依用量計算，請勿重複填入。每分鐘毛利＝單杯毛利 ÷ 製作分鐘數。</p>
+      <div class="scroll"><table id="prices"><thead><tr><th>品項與配方</th><th>售價（元）</th><th>其他成本（元）</th><th>製作時間（分）</th><th>單杯總成本</th><th>單杯毛利</th><th>每分鐘毛利</th></tr></thead><tbody><tr><td><strong>義式濃縮</strong><details><summary>成本明細</summary><div id="costDetail1"></div></details></td><td data-label="售價（元）"><input type="number" id="p1" value="50" aria-label="義式濃縮 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other1" value="6" min="0" step="0.01" aria-label="義式濃縮 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t1" value="3" aria-label="義式濃縮 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c1" value="24" readonly aria-label="義式濃縮 總成本（元）"></td><td data-label="單杯毛利"><b id="margin1"></b></td><td data-label="每分鐘毛利"><b class="rate" id="rate1"></b></td></tr><tr><td><strong>經典拿鐵</strong><details><summary>成本明細</summary><div id="costDetail2"></div></details></td><td data-label="售價（元）"><input type="number" id="p2" value="85" aria-label="經典拿鐵 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other2" value="3" min="0" step="0.01" aria-label="經典拿鐵 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t2" value="4" aria-label="經典拿鐵 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c2" value="33" readonly aria-label="經典拿鐵 總成本（元）"></td><td data-label="單杯毛利"><b id="margin2"></b></td><td data-label="每分鐘毛利"><b class="rate" id="rate2"></b></td></tr><tr><td><strong>無糖美式</strong><details><summary>成本明細</summary><div id="costDetail3"></div></details></td><td data-label="售價（元）"><input type="number" id="p3" value="60" aria-label="無糖美式 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other3" value="0" min="0" step="0.01" aria-label="無糖美式 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t3" value="5" aria-label="無糖美式 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c3" value="18" readonly aria-label="無糖美式 總成本（元）"></td><td data-label="單杯毛利"><b id="margin3"></b></td><td data-label="每分鐘毛利"><b class="rate" id="rate3"></b></td></tr><tr><td><strong>加糖美式</strong><details><summary>成本明細</summary><div id="costDetail4"></div></details></td><td data-label="售價（元）"><input type="number" id="p4" value="65" aria-label="加糖美式 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other4" value="1.5" min="0" step="0.01" aria-label="加糖美式 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t4" value="5.5" step="0.1" aria-label="加糖美式 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c4" value="21" readonly aria-label="加糖美式 總成本（元）"></td><td data-label="單杯毛利"><b id="margin4"></b></td><td data-label="每分鐘毛利"><b class="rate" id="rate4"></b></td></tr><tr><td><strong>西西里咖啡</strong><details><summary>成本明細</summary><div id="costDetail5"></div></details></td><td data-label="售價（元）"><input type="number" id="p5" value="90" aria-label="西西里咖啡 售價（元）"></td><td data-label="其他成本（元）"><input type="number" id="other5" value="17" min="0" step="0.01" aria-label="西西里咖啡 其他成本（元）"></td><td data-label="製作時間（分）"><input type="number" id="t5" value="6" aria-label="西西里咖啡 製作時間（分）"></td><td data-label="總成本（元）"><input type="number" id="c5" value="38" readonly aria-label="西西里咖啡 總成本（元）"></td><td data-label="單杯毛利"><b id="margin5"></b></td><td data-label="每分鐘毛利"><b class="rate" id="rate5"></b></td></tr></tbody></table></div>
       <div class="actions"><a class="primary" href="#home">看更新後的排程 →</a></div>
     </article>
   </section>
@@ -1002,7 +1006,16 @@ loadExample('max');
       const other = Number(document.getElementById('other'+i).value);
       const cost = bean + milk + syrup + other;
       const price=Number(el('p'+i).value);
-      el('margin'+i).textContent=Number.isFinite(cost)?'$ '+(price-Number(cost.toFixed(2))).toFixed(2):'—';
+      const inputs=['p'+i,'other'+i,[1,5].includes(i)?'priceEB':'priceAB'];
+      if(milkMl[i-1])inputs.push('priceMilk','milkPackMl');
+      if(syrupMl[i-1])inputs.push('priceSyrup','syrupPackMl');
+      const valid=Number.isFinite(cost)&&inputs.every(id=>el(id).value!==''&&Number(el(id).value)>=0);
+      const margin=+(price-Number(cost.toFixed(2))).toFixed(8);
+      const minutes=Number(el('t'+i).value);
+      const rate=el('rate'+i);
+      el('margin'+i).textContent=valid?'$ '+margin.toFixed(2):'—';
+      rate.textContent=valid&&minutes>0&&Number.isFinite(margin/minutes)?'$ '+(margin/minutes).toFixed(2):'—';
+      rate.title=minutes>0?(valid?margin.toFixed(2)+' 元 ÷ '+minutes+' 分鐘':'請確認售價與成本'):'製作時間必須大於 0 才能計算每分鐘毛利';
       document.getElementById('c'+i).value = Number.isFinite(cost) ? cost.toFixed(2) : '';
       const detail = document.getElementById('costDetail'+i);
       detail.textContent = Number.isFinite(cost)
